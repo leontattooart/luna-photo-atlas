@@ -1,0 +1,51 @@
+name: Visual signals for calibration (free, local model)
+
+# Scores public photo previews with the pinned local image model (SigLIP2).
+# Input: calibration/signals-input.json (place profiles + public preview
+# addresses only, no verdicts). Output: release asset "calibration/signals-<run>.json".
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['calibration/signals-input.json']
+
+permissions:
+  contents: read
+
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        id: py
+        with:
+          python-version: '3.13'
+      - uses: actions/cache@v4
+        id: runtime
+        with:
+          path: ~/.cache/route-b12
+          key: route-b12-linux-x64-py${{ steps.py.outputs.python-version }}-siglip2-02c35f2-v1
+      - name: Local model setup if the cache missed
+        if: steps.runtime.outputs.cache-hit != 'true'
+        run: bash scripts/route-luna-install-local-vision.sh
+      - name: Score photos (free, no paid call)
+        env:
+          ROUTE_WIKIMEDIA_CONTACT: https://github.com/leontattooart
+        run: |
+          set -euo pipefail
+          node scripts/route-luna-visual-signals.cjs score --input calibration/signals-input.json --out "$RUNNER_TEMP/signals-${{ github.run_id }}.json"
+      - name: Publish signals as release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          R=calibration
+          gh release view "$R" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$R" --repo "$GITHUB_REPOSITORY" --title "Calibration signals" --notes "Local image model scores (SigLIP2) of public photo previews. No verdicts."
+          gh release upload "$R" --repo "$GITHUB_REPOSITORY" --clobber "$RUNNER_TEMP/signals-${{ github.run_id }}.json"
