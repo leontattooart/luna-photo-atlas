@@ -11,7 +11,7 @@ scripts/lib/route-luna-world-cats.cjs, plus world-cats-manifest.json.
 
   python3 -I scripts/route-luna-world-commons-cats.py --work DIR --out DIR [--temp DIR] [--memory 12GB] [--dump-date YYYYMMDD]
 """
-import argparse, datetime, glob, json, os, shutil
+import argparse, datetime, glob, gzip, json, os, shutil
 
 LIMIT = 500
 
@@ -107,28 +107,41 @@ def main():
         os.remove(old)
     tiles = {}
 
-    def collect():  # batch parts -> one file per tile, frees the disk right away
-        for d in sorted(glob.glob(os.path.join(parts, '*', 'tile=*'))):
-            tile = os.path.basename(d)[5:]
-            target = os.path.join(a.out, f'world-cats-{tile}.tsv.gz')
-            with open(target, 'ab') as out:  # a tile lies in exactly one batch
-                for f in sorted(glob.glob(os.path.join(d, '*'))):
-                    with open(f, 'rb') as src:
-                        shutil.copyfileobj(src, out)  # gzip members may be concatenated
-                    os.remove(f)
-            tiles[tile] = os.path.getsize(target)
-        shutil.rmtree(parts, ignore_errors=True)
+    def collect(batch_file):  # one plain batch file -> appended to one gzip per tile, streaming
+        outs = {}
+        try:
+            with open(batch_file, 'rb') as src:
+                for line in src:
+                    tab = line.find(b'\t')
+                    tile = line[:tab].decode()
+                    out = outs.get(tile)
+                    if out is None:
+                        # a tile lies in exactly one batch; 'ab' would only matter across batches
+                        out = outs[tile] = gzip.open(os.path.join(a.out, f'world-cats-{tile}.tsv.gz'), 'ab', compresslevel=6)
+                    out.write(line[tab + 1:])
+        finally:
+            for o in outs.values():
+                o.close()
+        os.remove(batch_file)
+        for tile in outs:
+            tiles[tile] = os.path.getsize(os.path.join(a.out, f'world-cats-{tile}.tsv.gz'))
 
+    # Plain output per batch (DuckDB's partitioned writer keeps per-file state
+    # in memory that cannot be spilled; it ran out of memory on Europe).
+    os.makedirs(parts, exist_ok=True)
     batches = max(1, a.batches)
     for b in range(batches):
-        os.makedirs(parts, exist_ok=True)
+        batch_file = os.path.join(parts, f'batch-{b}.tsv')
         step(f'write tiles {b + 1}/{batches}', f"""COPY (
           WITH p AS (SELECT * FROM placed2 WHERE hash(tile) % {batches} = {b})
           SELECT p.tile, c.title AS cat, 'L' AS kind, '' AS member, '' AS r FROM p JOIN cat c USING (lt) JOIN size s USING (lt) WHERE s.n > {LIMIT}
           UNION ALL SELECT p.tile, c.title, 'E', '', '' FROM p JOIN cat c USING (lt) LEFT JOIN size s USING (lt) WHERE s.n IS NULL
           UNION ALL SELECT p.tile, c.title, m.kind, m.member, m.r FROM p JOIN cat c USING (lt) JOIN mem m USING (lt))
-          TO '{os.path.join(parts, str(b))}' (FORMAT csv, DELIMITER '\t', HEADER false, QUOTE '', ESCAPE '', PARTITION_BY (tile), COMPRESSION gzip)""")
-        collect()
+          TO '{batch_file}' (FORMAT csv, DELIMITER '\t', HEADER false, QUOTE '', ESCAPE '')""")
+        t = datetime.datetime.now()
+        collect(batch_file)
+        print(f'[{t.strftime("%H:%M:%S")}] split batch {b + 1} into tiles ({(datetime.datetime.now() - t).seconds}s, {len(tiles)} tiles so far)', flush=True)
+    shutil.rmtree(parts, ignore_errors=True)
     manifest = {'schema': 1, 'kind': 'luna_world_commons_cats', 'dump_date': a.dump_date,
                 'built_at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'super_tile_deg': 10, 'member_limit': LIMIT,
                 'placements': stats[0], 'categories': stats[1], 'large_placements': stats[2], 'empty_placements': stats[3],
