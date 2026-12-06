@@ -116,7 +116,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$W/tmp"
-          python3 -I scripts/route-luna-world-commons-cats.py --phase tiles --work "$W" --out "$W/tiles" --temp "$W/tmp" --memory 11GB --dump-date "$DATE"
+          python3 -I scripts/route-luna-world-commons-cats.py --phase tiles --work "$W" --out "$W/tiles" --temp "$W/tmp" --memory 10GB --threads 4 --batches 16 --dump-date "$DATE"
           rm -rf "$W"/*.tsv "$W/cats.duckdb" "$W/tmp"
           du -sh "$W/tiles"; ls "$W/tiles" | wc -l
       - name: Live comparison at the Bodensee (about 150 small requests)

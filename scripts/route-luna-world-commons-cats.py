@@ -39,6 +39,9 @@ def main():
     con.execute(f"SET memory_limit='{a.memory}'")
     con.execute("SET max_temp_directory_size='500GB'")  # bounded by the free disk
     con.execute("SET preserve_insertion_order=false")
+    # The partitioned writer buffers rows per open tile file and thread; the
+    # default (524288 rows) runs out of memory on the dense European tiles.
+    con.execute("SET partitioned_write_flush_threshold=32768")
     if a.threads:
         con.execute(f"SET threads={a.threads}")
 
