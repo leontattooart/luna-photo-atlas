@@ -446,17 +446,25 @@ async function geoScan({endpoint,namespace,boxes,get,stats}){
  }
  return {rows:[...found.values()],saturated,failed};
 }
-async function categoryFiles(place,{get,stats,maxSubcategories=4}){
- const files=new Set();
+// world: category entries from the world tiles (route-luna-world-cats.cjs):
+// the same answer as the API for categories with at most 500 members; any
+// category not in the tiles (or larger) is asked from the API.
+async function categoryFiles(place,{get,stats,maxSubcategories=4,world=null}){
+ const files=new Set(),W=world&&require('./route-luna-world-cats.cjs');
+ const fromTiles=(cat,type)=>{const m=W?W.members(world.entries,cat,type):null;if(m)world.hits++;return m;};
  for(const cat of place.categories){
-  let data;
-  try{data=await get(membersUrl(cat));}catch(e){if(e.code==='ATLAS_REQUEST_BUDGET')throw e;stats.errors.push(('members '+cat+': '+e.message).slice(0,200));continue;}
-  const members=data?.query?.categorymembers||[];
+  let members=fromTiles(cat,'file|subcat');
+  if(!members){
+   let data;
+   try{data=await get(membersUrl(cat));}catch(e){if(e.code==='ATLAS_REQUEST_BUDGET')throw e;stats.errors.push(('members '+cat+': '+e.message).slice(0,200));continue;}
+   members=data?.query?.categorymembers||[];
+  }
   members.filter(m=>m.ns===6).forEach(m=>files.add(m.title));
   // Subcategories only when they carry this place's specific name (the
   // R11 Seepark Kressbronn -> Seepark Freiburg crawl must never repeat).
   const subs=members.filter(m=>m.ns===14&&commons.specificCategory(stubOf(place),m.title).accept).slice(0,maxSubcategories);
   for(const s of subs){
+   const local=fromTiles(s.title,'file');if(local){local.filter(m=>m.ns===6).forEach(m=>files.add(m.title));continue;}
    try{const d=await get(membersUrl(s.title,'file'));(d?.query?.categorymembers||[]).filter(m=>m.ns===6).forEach(m=>files.add(m.title));}
    catch(e){if(e.code==='ATLAS_REQUEST_BUDGET')throw e;stats.errors.push(('members '+s.title+': '+e.message).slice(0,200));}
   }
@@ -543,7 +551,7 @@ async function commonsNameSearch(places,assoc,{get,stats,areaWords,maxSearches=6
 // areaWords: names of the area ("samui", "bodensee"); a Commons title search
 // hit counts only when its title names the place AND one of them.
 async function build({boxes,areaId,languages=LANGUAGES,get:getImpl,fetchImpl,sleep,log=()=>{},maxRequests=8000,vision=null,flickr=null,
- areaWords=flickr?.areaWords||[],maxNameSearches=600,now=()=>new Date().toISOString(),worldGeo=null}={}){
+ areaWords=flickr?.areaWords||[],maxNameSearches=600,now=()=>new Date().toISOString(),worldGeo=null,worldCats=null}={}){
  boxes=checkBoxes(boxes);
  if(typeof areaId!=='string'||!/^[a-z0-9][a-z0-9._-]{2,120}$/u.test(areaId))throw Error('Photo atlas needs a lowercase area id');
  const getter=getImpl?(()=>{const stats={requests:0,errors:[]};return {stats,get:async u=>{
@@ -605,10 +613,19 @@ async function build({boxes,areaId,languages=LANGUAGES,get:getImpl,fetchImpl,sle
  log('   '+osmFeatures.length+' OSM features: '+osmMerge.attached+' attached, '+osmMerge.added+' new places');
  phase('3/5 Commons categories of every place');
  const assoc=new Map(places.map(p=>[p.atlas_place_id,[]]));
+ // World category tiles: the categories of all places and their direct
+ // subcategories read once from the tiles; a missing tile -> API as before.
+ let catWorld=null;
+ if(worldCats){const WC=require('./route-luna-world-cats.cjs');
+  const first=await WC.lookup(worldCats,boxes,places.flatMap(p=>p.categories));
+  if(first.missing_tiles.length)log('   category tiles missing '+first.missing_tiles.join(',')+' -> API');
+  else{const subs=[...first.entries.values()].flatMap(e=>e.large?[]:e.subcats).filter(t=>!first.entries.has(WC.key(t)));
+   const second=await WC.lookup(worldCats,boxes,subs);for(const [k,e] of second.entries)first.entries.set(k,e);
+   catWorld={entries:first.entries,hits:0};log('   '+first.entries.size+' categories from the world tiles');}}
  for(const p of places){
   if(budgetStop)break;
   for(const t of p.files)assoc.get(p.atlas_place_id).push({title:t,link:'wikidata_P18'});
-  if(p.categories.length){const list=await guard(()=>categoryFiles(p,{get,stats}));for(const t of list||[])assoc.get(p.atlas_place_id).push({title:t,link:'atlas_category'});}
+  if(p.categories.length){const list=await guard(()=>categoryFiles(p,{get,stats,world:catWorld}));for(const t of list||[])assoc.get(p.atlas_place_id).push({title:t,link:'atlas_category'});}
  }
  getter.phase();
  const nameSearch=await commonsNameSearch(places,assoc,{get,stats,areaWords,maxSearches:maxNameSearches,guard,stopped:()=>budgetStop});
@@ -655,7 +672,7 @@ async function build({boxes,areaId,languages=LANGUAGES,get:getImpl,fetchImpl,sle
   complete:!budgetStop&&stats.errors.length===0&&files.failed===0&&items.failed===0&&cats.failed===0&&osmFailed===0,
   vision:visionSummary,flickr:flickrSummary,commons_name_search:nameSearch,
   stats:{requests:stats.requests,retries:stats.retries||0,waited_seconds:Math.round((stats.waited_ms||0)/1000),errors:stats.errors.slice(0,60),error_count:stats.errors.length,request_budget_exhausted:budgetStop,
-   commons_geotagged_positions:files.rows.length,...(stats.world_geo?{world_geo:stats.world_geo}:{}),saturated_cells:files.saturated+items.saturated+cats.saturated,
+   commons_geotagged_positions:files.rows.length,...(stats.world_geo?{world_geo:stats.world_geo}:{}),...(catWorld?{world_cats:{categories:catWorld.entries.size,answers_from_tiles:catWorld.hits}}:{}),saturated_cells:files.saturated+items.saturated+cats.saturated,
    wikidata_items_with_coordinates:geoByQid.size,commons_place_categories:cats.rows.length,osm_features:osmFeatures.length,osm_attached:osmMerge.attached,osm_new_places:osmMerge.added,places:scored.length,
    footprints:scored.filter(p=>p.footprint).length,pool_photos:scored.reduce((n,p)=>n+p.pool_photos,0),visual_matches:scored.reduce((n,p)=>n+p.visual_matches,0),
    photos:Object.keys(photos).length,flickr_photos:Object.values(photos).filter(x=>x.provider==='openverse_flickr').length,

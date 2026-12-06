@@ -16,6 +16,10 @@ on:
         description: Read Commons file positions from the world tiles (release world-commons-geo) instead of the geosearch
         type: boolean
         default: true
+      world_cats:
+        description: Read Commons category contents from the category tiles (release world-commons-cats) when it exists
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
@@ -85,6 +89,17 @@ jobs:
           tar -xf "$RUNNER_TEMP/world-geo/world-commons-geo-tiles.tar" -C "$RUNNER_TEMP/world-geo"
           rm "$RUNNER_TEMP/world-geo/world-commons-geo-tiles.tar"
           node -e "const m=require(process.argv[1]);console.log('world tiles: dump '+m.dump_date+', '+m.positions_written+' positions')" "$RUNNER_TEMP/world-geo/world-geo-manifest.json"
+      - name: Category tiles
+        if: inputs.world_cats
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! gh release view world-commons-cats --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "no category tiles yet -> API"; exit 0; fi
+          mkdir -p "$RUNNER_TEMP/world-cats"; cd "$RUNNER_TEMP/world-cats"
+          gh release download world-commons-cats --repo "$GITHUB_REPOSITORY" --pattern 'world-commons-cats-tiles.tar.part-*' --pattern world-cats-manifest.json
+          cat world-commons-cats-tiles.tar.part-* | tar -xf -; rm world-commons-cats-tiles.tar.part-*
+          echo "WORLD_CATS_DIR=$RUNNER_TEMP/world-cats" >> "$GITHUB_ENV"; du -sh .
       - name: Build one window of the atlas
         env:
           ROUTE_WIKIMEDIA_CONTACT: https://github.com/leontattooart
@@ -97,6 +112,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/atlas" "$HOME/.cache/route-luna-atlas-vision"
           f="$RUNNER_TEMP/atlas/part-${{ matrix.preset }}-${{ matrix.part }}"
           wg=(); [ "${{ inputs.world_geo }}" = true ] && wg=(--world-geo "$RUNNER_TEMP/world-geo")
+          [ -n "${WORLD_CATS_DIR:-}" ] && wg+=(--world-cats "$WORLD_CATS_DIR")
           node scripts/route-luna-photo-atlas.cjs preset "${{ matrix.preset }}" --part "${{ matrix.part }}" --out "$f.json" "${wg[@]}" --max-requests 15000 --vision local --vision-cache "$HOME/.cache/route-luna-atlas-vision/${{ matrix.preset }}-${{ matrix.part }}.jsonl.gz" --flickr 400 > "$f-summary.txt"
           cat "$f-summary.txt"
       - uses: actions/upload-artifact@v4

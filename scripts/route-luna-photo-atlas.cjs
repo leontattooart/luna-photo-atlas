@@ -8,6 +8,7 @@
 //   --vision local: free local SigLIP2 pass (B12 model in ROUTE_B12_HOME)
 //   --vision-cache FILE: reuse model results of earlier builds (gzip JSON lines)
 //   --world-geo DIR: Commons file positions from the extracted world tiles (release world-commons-geo)
+//   --world-cats DIR: Commons category contents from the extracted category tiles (release world-commons-cats)
 //   --flickr N: Flickr photos via Openverse for at most N places (counted only with a local visual match)
 //   --area-word <w> (build --boxes): area words for the Flickr mutual basis
 //   replay  --atlas <a.json> [--atlas <b.json>] --archives <dir> [--archives <dir>] --out <report.json>
@@ -44,13 +45,16 @@ let VISION_CACHE=null;
 // --world-geo DIR: extracted world tiles (release world-commons-geo) instead of
 // the Commons file geosearch.
 let WORLD_GEO=null;
+// --world-cats DIR: extracted category tiles (release world-commons-cats)
+// instead of the Commons category member requests.
+let WORLD_CATS=null;
 async function build(boxes,id,out,maxRequests,withVision=false,flickr=null,areaWords=flickr?.areaWords||[]){
  const started=Date.now(),V=require('./lib/route-luna-photo-atlas-vision.cjs');
  const cache=withVision&&VISION_CACHE?V.loadCache(VISION_CACHE):null;
  const vision=withVision?{runner:V.pythonRunner(),cache}:null;
  const fl=flickr?{maxQueries:flickr.maxQueries,areaWords:flickr.areaWords||[],
   pageSize:process.env.OPENVERSE_CLIENT_ID&&process.env.OPENVERSE_CLIENT_SECRET?50:20}:null;
- const atlas=await atlasLib.build({boxes,areaId:id,maxRequests,vision,flickr:fl,areaWords,worldGeo:WORLD_GEO,log:m=>console.error('['+Math.round((Date.now()-started)/1000)+'s] '+m)});
+ const atlas=await atlasLib.build({boxes,areaId:id,maxRequests,vision,flickr:fl,areaWords,worldGeo:WORLD_GEO,worldCats:WORLD_CATS,log:m=>console.error('['+Math.round((Date.now()-started)/1000)+'s] '+m)});
  write(out,atlas);
  if(cache){V.saveCache(VISION_CACHE,cache);console.error('vision cache: '+cache.map.size+' photos -> '+VISION_CACHE);}
  console.log(JSON.stringify(atlasLib.summary(atlas),null,1));
@@ -67,6 +71,8 @@ async function main(argv){
  VISION_CACHE=one(o,'vision-cache',false)||null;
  WORLD_GEO=one(o,'world-geo',false)||null;
  if(WORLD_GEO&&!(fs.existsSync(WORLD_GEO)&&fs.readdirSync(WORLD_GEO).some(f=>/^world-geo-.*\.tsv\.gz$/u.test(f))))throw Error('--world-geo needs the extracted world tiles (world-geo-*.tsv.gz)');
+ WORLD_CATS=one(o,'world-cats',false)||null;
+ if(WORLD_CATS&&!(fs.existsSync(WORLD_CATS)&&fs.readdirSync(WORLD_CATS).some(f=>/^world-cats-.*\.tsv\.gz$/u.test(f))))throw Error('--world-cats needs the extracted category tiles (world-cats-*.tsv.gz)');
  if(cmd==='build'){
   const max=Number(one(o,'max-requests',false)||8000);
   if(o.area){const area=JSON.parse(fs.readFileSync(one(o,'area'),'utf8'));

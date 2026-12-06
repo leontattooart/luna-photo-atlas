@@ -387,5 +387,34 @@ const fake=async url=>{
    assert.deepEqual(counts(fallback),counts(atlas));
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
  }
+ // Category tiles (release world-commons-cats) replace the category member
+ // requests: same places and photos, no categorymembers request; a category
+ // not in the tiles (or larger than 500) is still asked from the API.
+ {
+  const zlib=require('node:zlib'),WC=require('./lib/route-luna-world-cats.cjs');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'luna-atlas-cats-'));
+  try{
+   const rows=['Lipa_Noi_Beach\tS\tSeepark_Freiburg','Lipa_Noi_Beach\tS\tLipa_Noi_Beach_at_night','Lipa_Noi_Beach\tF\tSamui_west_coast_1.jpg','Lipa_Noi_Beach\tF\tSamui_west_coast_2.jpg',
+    'Lipa_Noi_Beach_at_night\tF\tNight_shore.jpg','Coral_Cove_Beach\tF\tCoral_Cove_1.jpg','Coral_Cove_Beach\tF\tCoral_Cove_2.jpg','Coral_Cove_Beach\tF\tCoral_Cove_3.jpg'];
+   fs.writeFileSync(path.join(dir,WC.fileName('n0_e90')),zlib.gzipSync(rows.join('\n')+'\n'));
+   fs.writeFileSync(path.join(dir,WC.fileName('n0_e100')),zlib.gzipSync(''));
+   let members=0;
+   const noMembers=async url=>{const q=new URL(url).searchParams;if(q.get('list')==='categorymembers'){members++;if(q.get('cmtitle')!=='Category:Chaweng Noi Beach')throw Error('category request with tiles: '+q.get('cmtitle'));}return fake(url);};
+   const counts=a=>Object.fromEntries(a.places.map(p=>[p.atlas_place_id,p.strong_photos]));
+   const withCats=await atlasLib.build({boxes:[BOX],areaId:'th-test-atlas',get:noMembers,now:()=>'2026-12-03T00:00:00Z',worldCats:dir});
+   assert.deepEqual(counts(withCats),counts(atlas),'category tiles give the same places and photos');
+   assert(withCats.stats.world_cats.answers_from_tiles>=3);
+   // Large category marker -> API.
+   fs.writeFileSync(path.join(dir,WC.fileName('n0_e90')),zlib.gzipSync(rows.filter(r=>!r.startsWith('Coral')).concat('Coral_Cove_Beach\tL\t').join('\n')+'\n'));
+   let asked=[];
+   const track=async url=>{const q=new URL(url).searchParams;if(q.get('list')==='categorymembers')asked.push(q.get('cmtitle'));return fake(url);};
+   const large=await atlasLib.build({boxes:[BOX],areaId:'th-test-atlas',get:track,now:()=>'2026-12-03T00:00:00Z',worldCats:dir});
+   assert(asked.includes('Category:Coral Cove Beach')&&!asked.includes('Category:Lipa Noi Beach'),'only the large category goes to the API');
+   assert.deepEqual(counts(large),counts(atlas));
+   fs.rmSync(path.join(dir,WC.fileName('n0_e100')));asked=[];
+   const missing=await atlasLib.build({boxes:[BOX],areaId:'th-test-atlas',get:track,now:()=>'2026-12-03T00:00:00Z',worldCats:dir});
+   assert(asked.includes('Category:Lipa Noi Beach'),'missing tile: API for all');assert.equal(missing.stats.world_cats,undefined);
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+ }
  console.log('L31 photo atlas verified: geometry, quadtree, Wikidata/Commons places, linking, lookup, Luna records, marker, pinning, free screen, replay ('+geoCalls+' simulated geosearch calls, '+providerCalls+' provider calls in screen)');
 })().catch(e=>{console.error(e.stack||e);process.exitCode=1;});
