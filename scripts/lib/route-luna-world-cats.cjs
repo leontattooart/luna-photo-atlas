@@ -5,7 +5,8 @@
 // 10 x 10 degree super tile where it has its own coordinates or a geotagged
 // file; its direct subcategories are stored there too (the atlas reads one
 // level of subcategories). One gzip TSV per tile:
-//   category \t kind \t member      (titles with underscores, no namespace)
+//   category \t kind \t member \t rank   (titles with underscores, no namespace;
+//   rank = position of a subcategory in the API answer; lines are unordered)
 // kind: S subcategory, F file, E category without file/subcategory members,
 //       L more than LIMIT members (the API answer would be cut: ask the API).
 // Members are exactly what the API "categorymembers" returns for a category
@@ -34,9 +35,13 @@ async function lookup(dir,boxes,names){
   for await(const line of rl){
    const a=line.indexOf('\t');if(a<0)continue;
    const cat=line.slice(0,a);if(!want.has(cat))continue;
-   const kind=line[a+1],member=line.slice(a+3);
-   let e=local.get(cat);if(!e){e={large:false,subcats:[],files:[]};local.set(cat,e);}
-   if(kind==='L')e.large=true;else if(kind==='S')e.subcats.push(asTitle('Category',member));else if(kind==='F')e.files.push(asTitle('File',member));
+   const [,kind,member='',rank='']=line.split('\t');
+   let e=local.get(cat);if(!e){e={large:false,subcats:[],files:[],_ranks:[]};local.set(cat,e);}
+   if(kind==='L')e.large=true;else if(kind==='S'){e.subcats.push(asTitle('Category',member));e._ranks.push(Number(rank)||0);}else if(kind==='F')e.files.push(asTitle('File',member));
+  }
+  for(const e of local.values()){
+   const order=e.subcats.map((t,i)=>[e._ranks[i],t]).sort((x,y)=>x[0]-y[0]);e.subcats=order.map(x=>x[1]);
+   e.files.sort();delete e._ranks;
   }
   // The same category in two tiles carries the same members: first tile wins.
   for(const [k,e] of local)if(!entries.has(k))entries.set(k,e);

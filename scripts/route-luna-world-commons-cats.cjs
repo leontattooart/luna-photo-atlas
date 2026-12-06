@@ -76,8 +76,8 @@ async function compare({dir,boxes,sample=200,fetchImpl=(...a)=>fetch(...a),sleep
  for(const t of W.tilesFor(boxes)){
   const f=path.join(dir,C.fileName(t));if(!fs.existsSync(f))continue;
   const rl=readline.createInterface({input:fs.createReadStream(f).pipe(zlib.createGunzip()),crlfDelay:Infinity});
-  let last=null,n=0;
-  for await(const line of rl){const c=line.slice(0,line.indexOf('\t'));if(c!==last){last=c;n++;if(n%Math.max(1,Math.floor(2e4/sample))===0&&names.length<sample)names.push(c);}}
+  const seen=new Set();let n=0;
+  for await(const line of rl){const c=line.slice(0,line.indexOf('\t'));if(!seen.has(c)){seen.add(c);n++;if(n%Math.max(1,Math.floor(2e4/sample))===0&&names.length<sample)names.push(c);if(seen.size>4e5)break;}}
  }
  const {entries}=await C.lookup(dir,boxes,names);
  const out={sample:names.length,large:0,exact:0,differs:0,only_api_files:0,only_tile_files:0,api_files:0,examples:[]};

@@ -14,6 +14,10 @@ on:
         description: Dump date YYYYMMDD (empty = newest with categorylinks)
         default: ''
         type: string
+      from_run:
+        description: Run id whose loaded database (artifact world-commons-cats-db-*) is reused - skips the downloads
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -45,7 +49,19 @@ jobs:
           sudo mkdir -p /mnt/w && sudo chown "$USER" /mnt/w
           a=$(df --output=avail -B1 /mnt | tail -1); b=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)
           if [ "$a" -gt "$b" ]; then echo "W=/mnt/w" >> "$GITHUB_ENV"; else echo "W=$RUNNER_TEMP/w" >> "$GITHUB_ENV"; mkdir -p "$RUNNER_TEMP/w"; fi
+      - name: Reuse the loaded database of an earlier run
+        if: inputs.from_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/${{ inputs.from_run }}/artifacts?per_page=50" --jq '[.artifacts[]|select(.name|startswith("world-commons-cats-db-"))][0]|.id')
+          name=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" --jq .name)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$W/db.zip"
+          (cd "$W" && unzip -q db.zip && rm db.zip && ls -la)
+          echo "DATE=${name#world-commons-cats-db-}" >> "$GITHUB_ENV"; echo "REUSED=1" >> "$GITHUB_ENV"
       - name: Dump date
+        if: inputs.from_run == ''
         run: |
           set -euo pipefail
           D="${{ inputs.date }}"
@@ -57,23 +73,45 @@ jobs:
           fi
           [ -n "$D" ] || { echo "no complete dump"; exit 1; }
           echo "DATE=$D" >> "$GITHUB_ENV"; echo "Dump date $D"
-      - name: Dumps -> needed columns (one dump at a time, deleted after use)
+      - name: Dumps -> needed columns (next download runs while the current dump is converted)
+        if: inputs.from_run == ''
         run: |
           set -euo pipefail
+          # One download at a time (Wikimedia allows two connections), always one ahead.
+          ( for t in linktarget geo_tags page categorylinks; do
+              f="$W/$t.sql.gz"; u="https://dumps.wikimedia.org/commonswiki/$DATE/commonswiki-$DATE-$t.sql.gz"
+              ok=0; for i in 1 2 3 4 5 6 7 8; do curl -fsSL -C - --retry 5 -o "$f.part" "$u" && { ok=1; break; }; echo "retry $t $i"; sleep 30; done
+              [ $ok = 1 ] && gzip -t "$f.part" && mv "$f.part" "$f" || { echo failed > "$W/$t.failed"; exit 1; }
+              echo "$(date -u +%T) downloaded $t"
+            done ) &
           for t in linktarget geo_tags page categorylinks; do
             case $t in linktarget) o=lt.tsv;; geo_tags) o=geo.tsv;; page) o=page.tsv;; categorylinks) o=cl.tsv;; esac
-            f="$W/$t.sql.gz"; u="https://dumps.wikimedia.org/commonswiki/$DATE/commonswiki-$DATE-$t.sql.gz"
-            ok=0; for i in 1 2 3 4 5 6 7 8; do curl -fsSL -C - --retry 5 -o "$f" "$u" && { ok=1; break; }; echo "retry $i"; sleep 30; done
-            [ $ok = 1 ]; gzip -t "$f"
+            f="$W/$t.sql.gz"
+            until [ -f "$f" ]; do [ -f "$W/$t.failed" ] && exit 1; sleep 10; done
             echo "$(date -u +%T) convert $t ($(du -h "$f" | cut -f1))"
             gzip -dc "$f" | node --max-old-space-size=4000 scripts/route-luna-world-commons-cats.cjs convert --table $t --out "$W/$o"
             rm -f "$f"; ls -la "$W"; df -h "$W"
           done
+      - name: Load into DuckDB (TSVs deleted once loaded)
+        if: inputs.from_run == ''
+        run: |
+          set -euo pipefail
+          mkdir -p "$W/tmp"
+          python3 -I scripts/route-luna-world-commons-cats.py --phase load --drop-inputs --work "$W" --out "$W/tiles" --temp "$W/tmp" --memory 11GB --dump-date "$DATE"
+          ls -la "$W"
+      - name: Keep the loaded database (a retry skips the downloads with from_run)
+        if: inputs.from_run == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-commons-cats-db-${{ env.DATE }}
+          path: ${{ env.W }}/cats.duckdb
+          retention-days: 14
+          compression-level: 1
       - name: Join and write tiles (DuckDB on disk)
         run: |
           set -euo pipefail
           mkdir -p "$W/tmp"
-          python3 -I scripts/route-luna-world-commons-cats.py --work "$W" --out "$W/tiles" --temp "$W/tmp" --memory 11GB --dump-date "$DATE"
+          python3 -I scripts/route-luna-world-commons-cats.py --phase tiles --work "$W" --out "$W/tiles" --temp "$W/tmp" --memory 11GB --dump-date "$DATE"
           rm -rf "$W"/*.tsv "$W/cats.duckdb" "$W/tmp"
           du -sh "$W/tiles"; ls "$W/tiles" | wc -l
       - name: Live comparison at the Bodensee (about 150 small requests)
