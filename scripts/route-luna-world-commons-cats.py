@@ -24,6 +24,7 @@ def main():
     ap.add_argument('--memory', default='12GB')
     ap.add_argument('--threads', type=int, default=0)
     ap.add_argument('--dump-date')
+    ap.add_argument('--batches', type=int, default=8, help='tiles are written in this many batches (disk space)')
     ap.add_argument('--drop-inputs', action='store_true', help='delete each TSV once it is loaded (disk space)')
     ap.add_argument('--phase', choices=['all', 'load', 'tiles'], default='all',
                     help='load: TSVs -> cats.duckdb (kept for a retry); tiles: cats.duckdb -> tiles')
@@ -88,23 +89,43 @@ def main():
         raise SystemExit(f'{members} member lines: too large for tiles, placement rule needs review')
     parts = os.path.join(a.work, 'parts')
     shutil.rmtree(parts, ignore_errors=True)
-    step('write tiles', f"""COPY (
-          SELECT p.tile, c.title AS cat, 'L' AS kind, '' AS member, '' AS r FROM placed2 p JOIN cat c USING (lt) JOIN size s USING (lt) WHERE s.n > {LIMIT}
-          UNION ALL SELECT p.tile, c.title, 'E', '', '' FROM placed2 p JOIN cat c USING (lt) LEFT JOIN size s USING (lt) WHERE s.n IS NULL
-          UNION ALL SELECT p.tile, c.title, cl.t, m.title, coalesce(CAST(sr.r AS VARCHAR), '') FROM placed2 p JOIN size s ON s.lt = p.lt AND s.n <= {LIMIT}
-            JOIN cat c ON c.lt = p.lt JOIN cl ON cl.lt = p.lt JOIN pg m ON m.id = cl.src
-            LEFT JOIN srank sr ON sr.lt = cl.lt AND sr.src = cl.src AND cl.t = 'S')
-      TO '{parts}' (FORMAT csv, DELIMITER '\t', HEADER false, QUOTE '', ESCAPE '', PARTITION_BY (tile), COMPRESSION gzip)""")
+    # Member lines once per category (not per placement): the tiles then only
+    # join the small placement list against it, batch by batch, so neither the
+    # spill files nor the open output partitions grow with the whole world.
+    con.execute("DROP TABLE IF EXISTS mem")
+    step('member lists', f"""CREATE TABLE mem AS
+          SELECT cl.lt, cl.t AS kind, m.title AS member, coalesce(CAST(sr.r AS VARCHAR), '') AS r
+          FROM cl JOIN size s ON s.lt = cl.lt AND s.n <= {LIMIT}
+          SEMI JOIN (SELECT DISTINCT lt FROM placed2) q ON q.lt = cl.lt
+          JOIN pg m ON m.id = cl.src
+          LEFT JOIN srank sr ON sr.lt = cl.lt AND sr.src = cl.src AND cl.t = 'S'""")
+    con.execute("DROP TABLE IF EXISTS srank; DROP TABLE IF EXISTS cl; CHECKPOINT")
+    for old in glob.glob(os.path.join(a.out, 'world-cats-*.tsv.gz')):
+        os.remove(old)
     tiles = {}
-    for d in sorted(glob.glob(os.path.join(parts, 'tile=*'))):
-        tile = os.path.basename(d)[5:]
-        target = os.path.join(a.out, f'world-cats-{tile}.tsv.gz')
-        with open(target, 'wb') as out:
-            for f in sorted(glob.glob(os.path.join(d, '*'))):
-                with open(f, 'rb') as src:
-                    shutil.copyfileobj(src, out)  # gzip members may be concatenated
-        tiles[tile] = os.path.getsize(target)
-    shutil.rmtree(parts, ignore_errors=True)
+
+    def collect():  # batch parts -> one file per tile, frees the disk right away
+        for d in sorted(glob.glob(os.path.join(parts, '*', 'tile=*'))):
+            tile = os.path.basename(d)[5:]
+            target = os.path.join(a.out, f'world-cats-{tile}.tsv.gz')
+            with open(target, 'ab') as out:  # a tile lies in exactly one batch
+                for f in sorted(glob.glob(os.path.join(d, '*'))):
+                    with open(f, 'rb') as src:
+                        shutil.copyfileobj(src, out)  # gzip members may be concatenated
+                    os.remove(f)
+            tiles[tile] = os.path.getsize(target)
+        shutil.rmtree(parts, ignore_errors=True)
+
+    batches = max(1, a.batches)
+    for b in range(batches):
+        os.makedirs(parts, exist_ok=True)
+        step(f'write tiles {b + 1}/{batches}', f"""COPY (
+          WITH p AS (SELECT * FROM placed2 WHERE hash(tile) % {batches} = {b})
+          SELECT p.tile, c.title AS cat, 'L' AS kind, '' AS member, '' AS r FROM p JOIN cat c USING (lt) JOIN size s USING (lt) WHERE s.n > {LIMIT}
+          UNION ALL SELECT p.tile, c.title, 'E', '', '' FROM p JOIN cat c USING (lt) LEFT JOIN size s USING (lt) WHERE s.n IS NULL
+          UNION ALL SELECT p.tile, c.title, m.kind, m.member, m.r FROM p JOIN cat c USING (lt) JOIN mem m USING (lt))
+          TO '{os.path.join(parts, str(b))}' (FORMAT csv, DELIMITER '\t', HEADER false, QUOTE '', ESCAPE '', PARTITION_BY (tile), COMPRESSION gzip)""")
+        collect()
     manifest = {'schema': 1, 'kind': 'luna_world_commons_cats', 'dump_date': a.dump_date,
                 'built_at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'super_tile_deg': 10, 'member_limit': LIMIT,
                 'placements': stats[0], 'categories': stats[1], 'large_placements': stats[2], 'empty_placements': stats[3],

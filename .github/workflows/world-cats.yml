@@ -42,6 +42,11 @@ jobs:
         run: |
           pip install duckdb==2.0.1
           node scripts/verify-route-luna-world-cats.cjs
+      - name: Free disk space (preinstalled SDKs this job does not use)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/powershell /usr/local/julia* || true
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          df -h /
       - name: Work directory on the largest disk
         run: |
           set -euo pipefail
@@ -130,9 +135,8 @@ jobs:
         run: |
           set -euo pipefail
           cd "$W"
-          tar -cf world-commons-cats-tiles.tar -C tiles $(cd tiles && ls world-cats-*.tsv.gz)
-          split -b 1900m -d -a 2 world-commons-cats-tiles.tar world-commons-cats-tiles.tar.part-
-          rm world-commons-cats-tiles.tar; ls -la
+          tar -cf - -C tiles $(cd tiles && ls world-cats-*.tsv.gz) | split -b 1900m -d -a 2 - world-commons-cats-tiles.tar.part-
+          ls -la
           R=world-commons-cats
           gh release delete "$R" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
           gh release create "$R" --repo "$GITHUB_REPOSITORY" --title "World tiles of Commons category contents ($DATE)" \
