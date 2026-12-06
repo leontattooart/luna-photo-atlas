@@ -12,6 +12,10 @@ on:
         type: choice
         options: [all, koh-samui, bodensee]
         default: all
+      world_geo:
+        description: Read Commons file positions from the world tiles (release world-commons-geo) instead of the geosearch
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
@@ -68,6 +72,19 @@ jobs:
           path: ~/.cache/route-luna-atlas-vision
           key: atlas-vision-${{ matrix.preset }}-${{ matrix.part }}-${{ github.run_id }}
           restore-keys: atlas-vision-${{ matrix.preset }}-${{ matrix.part }}-
+      # World tiles of Commons file positions (public dumps, release
+      # world-commons-geo): replace thousands of geosearch requests.
+      - name: World tiles
+        if: inputs.world_geo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/world-geo"
+          gh release download world-commons-geo --repo "$GITHUB_REPOSITORY" --pattern world-commons-geo-tiles.tar --pattern world-geo-manifest.json --dir "$RUNNER_TEMP/world-geo"
+          tar -xf "$RUNNER_TEMP/world-geo/world-commons-geo-tiles.tar" -C "$RUNNER_TEMP/world-geo"
+          rm "$RUNNER_TEMP/world-geo/world-commons-geo-tiles.tar"
+          node -e "const m=require(process.argv[1]);console.log('world tiles: dump '+m.dump_date+', '+m.positions_written+' positions')" "$RUNNER_TEMP/world-geo/world-geo-manifest.json"
       - name: Build one window of the atlas
         env:
           ROUTE_WIKIMEDIA_CONTACT: https://github.com/leontattooart
@@ -79,7 +96,8 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/atlas" "$HOME/.cache/route-luna-atlas-vision"
           f="$RUNNER_TEMP/atlas/part-${{ matrix.preset }}-${{ matrix.part }}"
-          node scripts/route-luna-photo-atlas.cjs preset "${{ matrix.preset }}" --part "${{ matrix.part }}" --out "$f.json" --max-requests 15000 --vision local --vision-cache "$HOME/.cache/route-luna-atlas-vision/${{ matrix.preset }}-${{ matrix.part }}.jsonl.gz" --flickr 400 > "$f-summary.txt"
+          wg=(); [ "${{ inputs.world_geo }}" = true ] && wg=(--world-geo "$RUNNER_TEMP/world-geo")
+          node scripts/route-luna-photo-atlas.cjs preset "${{ matrix.preset }}" --part "${{ matrix.part }}" --out "$f.json" "${wg[@]}" --max-requests 15000 --vision local --vision-cache "$HOME/.cache/route-luna-atlas-vision/${{ matrix.preset }}-${{ matrix.part }}.jsonl.gz" --flickr 400 > "$f-summary.txt"
           cat "$f-summary.txt"
       - uses: actions/upload-artifact@v4
         if: always()

@@ -7,6 +7,7 @@
 //   preset  <koh-samui|bodensee> --out <atlas.json> [--vision local]   (the windows of existing Luna areas)
 //   --vision local: free local SigLIP2 pass (B12 model in ROUTE_B12_HOME)
 //   --vision-cache FILE: reuse model results of earlier builds (gzip JSON lines)
+//   --world-geo DIR: Commons file positions from the extracted world tiles (release world-commons-geo)
 //   --flickr N: Flickr photos via Openverse for at most N places (counted only with a local visual match)
 //   --area-word <w> (build --boxes): area words for the Flickr mutual basis
 //   replay  --atlas <a.json> [--atlas <b.json>] --archives <dir> [--archives <dir>] --out <report.json>
@@ -40,13 +41,16 @@ function presetBoxes(name){
 // --vision-cache FILE: model results of earlier builds (read if present,
 // written after the build); unchanged photos skip download and model.
 let VISION_CACHE=null;
+// --world-geo DIR: extracted world tiles (release world-commons-geo) instead of
+// the Commons file geosearch.
+let WORLD_GEO=null;
 async function build(boxes,id,out,maxRequests,withVision=false,flickr=null,areaWords=flickr?.areaWords||[]){
  const started=Date.now(),V=require('./lib/route-luna-photo-atlas-vision.cjs');
  const cache=withVision&&VISION_CACHE?V.loadCache(VISION_CACHE):null;
  const vision=withVision?{runner:V.pythonRunner(),cache}:null;
  const fl=flickr?{maxQueries:flickr.maxQueries,areaWords:flickr.areaWords||[],
   pageSize:process.env.OPENVERSE_CLIENT_ID&&process.env.OPENVERSE_CLIENT_SECRET?50:20}:null;
- const atlas=await atlasLib.build({boxes,areaId:id,maxRequests,vision,flickr:fl,areaWords,log:m=>console.error('['+Math.round((Date.now()-started)/1000)+'s] '+m)});
+ const atlas=await atlasLib.build({boxes,areaId:id,maxRequests,vision,flickr:fl,areaWords,worldGeo:WORLD_GEO,log:m=>console.error('['+Math.round((Date.now()-started)/1000)+'s] '+m)});
  write(out,atlas);
  if(cache){V.saveCache(VISION_CACHE,cache);console.error('vision cache: '+cache.map.size+' photos -> '+VISION_CACHE);}
  console.log(JSON.stringify(atlasLib.summary(atlas),null,1));
@@ -61,6 +65,8 @@ function flickrOpt(o,areaWords){
 async function main(argv){
  const [cmd,...rest]=argv,o=args(rest);
  VISION_CACHE=one(o,'vision-cache',false)||null;
+ WORLD_GEO=one(o,'world-geo',false)||null;
+ if(WORLD_GEO&&!(fs.existsSync(WORLD_GEO)&&fs.readdirSync(WORLD_GEO).some(f=>/^world-geo-.*\.tsv\.gz$/u.test(f))))throw Error('--world-geo needs the extracted world tiles (world-geo-*.tsv.gz)');
  if(cmd==='build'){
   const max=Number(one(o,'max-requests',false)||8000);
   if(o.area){const area=JSON.parse(fs.readFileSync(one(o,'area'),'utf8'));

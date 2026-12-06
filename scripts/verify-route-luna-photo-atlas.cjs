@@ -363,5 +363,29 @@ const fake=async url=>{
   await F.apply(pl,{},{get:async u=>{qs.push(new URL(u).searchParams.get('q'));return {results:[]};},stubOf:p=>({name:p.label,aliases:[]}),termsOf:p=>atlasLib.searchTerms(p)});
   assert.deepEqual(qs,['Chaweng Noi Beach','Haad Chaweng Noi']);
  }
+ // World tiles (release world-commons-geo) replace the Commons file geosearch:
+ // same places and photo counts, no file geosearch; a missing tile falls back.
+ {
+  const W=require('./lib/route-luna-world-geo.cjs'),zlib=require('node:zlib');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'luna-atlas-world-'));
+  try{
+   const byTile=new Map();
+   geoFiles.forEach((f,i)=>{const t=W.superTile(...f.at);byTile.set(t,[...(byTile.get(t)||[]),[f.at[0],f.at[1],'1','',5000+i,f.title.replace(/^File:/u,'').replace(/ /gu,'_')].join('\t')]);});
+   assert.deepEqual(W.tilesFor([BOX]),['n0_e100','n0_e90'],'the test window spans two tiles');
+   for(const t of W.tilesFor([BOX]))fs.writeFileSync(path.join(dir,W.fileName(t)),zlib.gzipSync((byTile.get(t)||[]).join('\n')+'\n'));
+   const noFileGeo=async url=>{const q=new URL(url).searchParams;if(q.get('list')==='geosearch'&&q.get('gsnamespace')==='6')throw Error('file geosearch with world tiles');return fake(url);};
+   const tiles=await atlasLib.build({boxes:[BOX],areaId:'th-test-atlas',get:noFileGeo,now:()=>'2026-12-03T00:00:00Z',worldGeo:dir});
+   const counts=a=>Object.fromEntries(a.places.map(p=>[p.atlas_place_id,p.strong_photos]));
+   assert.deepEqual(counts(tiles),counts(atlas),'world tiles give the same places and photos as the geosearch');
+   assert.equal(tiles.stats.world_geo.rows,geoFiles.length);
+   const before=geoCalls;
+   const empty=fs.mkdtempSync(path.join(os.tmpdir(),'luna-atlas-world-empty-'));
+   fs.copyFileSync(path.join(dir,W.fileName('n0_e90')),path.join(empty,W.fileName('n0_e90')));  // one of two tiles only
+   const fallback=await atlasLib.build({boxes:[BOX],areaId:'th-test-atlas',get:fake,now:()=>'2026-12-03T00:00:00Z',worldGeo:empty});
+   fs.rmSync(empty,{recursive:true,force:true});
+   assert(geoCalls>before,'missing tile: geosearch fallback');assert.equal(fallback.stats.world_geo,undefined);
+   assert.deepEqual(counts(fallback),counts(atlas));
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+ }
  console.log('L31 photo atlas verified: geometry, quadtree, Wikidata/Commons places, linking, lookup, Luna records, marker, pinning, free screen, replay ('+geoCalls+' simulated geosearch calls, '+providerCalls+' provider calls in screen)');
 })().catch(e=>{console.error(e.stack||e);process.exitCode=1;});

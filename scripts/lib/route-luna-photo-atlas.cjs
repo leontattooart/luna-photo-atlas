@@ -543,7 +543,7 @@ async function commonsNameSearch(places,assoc,{get,stats,areaWords,maxSearches=6
 // areaWords: names of the area ("samui", "bodensee"); a Commons title search
 // hit counts only when its title names the place AND one of them.
 async function build({boxes,areaId,languages=LANGUAGES,get:getImpl,fetchImpl,sleep,log=()=>{},maxRequests=8000,vision=null,flickr=null,
- areaWords=flickr?.areaWords||[],maxNameSearches=600,now=()=>new Date().toISOString()}={}){
+ areaWords=flickr?.areaWords||[],maxNameSearches=600,now=()=>new Date().toISOString(),worldGeo=null}={}){
  boxes=checkBoxes(boxes);
  if(typeof areaId!=='string'||!/^[a-z0-9][a-z0-9._-]{2,120}$/u.test(areaId))throw Error('Photo atlas needs a lowercase area id');
  const getter=getImpl?(()=>{const stats={requests:0,errors:[]};return {stats,get:async u=>{
@@ -556,7 +556,14 @@ async function build({boxes,areaId,languages=LANGUAGES,get:getImpl,fetchImpl,sle
  // Overpass): they run side by side, each host still strictly serial.
  phase('1-2b/5 Commons files + categories | Wikidata places | OpenStreetMap (parallel per host)');
  const commonsStream=(async()=>{
-  const files=await guard(()=>geoScan({endpoint:COMMONS,namespace:6,boxes,get,stats}))||{rows:[],saturated:0,failed:0};
+  // World tiles (public Commons dumps, see route-luna-world-geo.cjs): the
+  // same file rows without thousands of geosearch requests. A missing tile
+  // falls back to the geosearch for the whole build (never fewer photos).
+  let files=null;
+  if(worldGeo){const w=require('./route-luna-world-geo.cjs').geoRows(worldGeo,boxes);
+   if(w.missing_tiles.length)log('   world tiles missing '+w.missing_tiles.join(',')+' -> geosearch');
+   else{files={rows:w.rows,saturated:0,failed:0,source:'world_tiles'};stats.world_geo={rows:w.rows.length};}}
+  if(!files)files=await guard(()=>geoScan({endpoint:COMMONS,namespace:6,boxes,get,stats}))||{rows:[],saturated:0,failed:0};
   log('   '+files.rows.length+' geotagged file positions');
   const cats=await guard(()=>geoScan({endpoint:COMMONS,namespace:14,boxes,get,stats}))||{rows:[],saturated:0,failed:0};
   return {files,cats};
@@ -648,7 +655,7 @@ async function build({boxes,areaId,languages=LANGUAGES,get:getImpl,fetchImpl,sle
   complete:!budgetStop&&stats.errors.length===0&&files.failed===0&&items.failed===0&&cats.failed===0&&osmFailed===0,
   vision:visionSummary,flickr:flickrSummary,commons_name_search:nameSearch,
   stats:{requests:stats.requests,retries:stats.retries||0,waited_seconds:Math.round((stats.waited_ms||0)/1000),errors:stats.errors.slice(0,60),error_count:stats.errors.length,request_budget_exhausted:budgetStop,
-   commons_geotagged_positions:files.rows.length,saturated_cells:files.saturated+items.saturated+cats.saturated,
+   commons_geotagged_positions:files.rows.length,...(stats.world_geo?{world_geo:stats.world_geo}:{}),saturated_cells:files.saturated+items.saturated+cats.saturated,
    wikidata_items_with_coordinates:geoByQid.size,commons_place_categories:cats.rows.length,osm_features:osmFeatures.length,osm_attached:osmMerge.attached,osm_new_places:osmMerge.added,places:scored.length,
    footprints:scored.filter(p=>p.footprint).length,pool_photos:scored.reduce((n,p)=>n+p.pool_photos,0),visual_matches:scored.reduce((n,p)=>n+p.visual_matches,0),
    photos:Object.keys(photos).length,flickr_photos:Object.values(photos).filter(x=>x.provider==='openverse_flickr').length,
