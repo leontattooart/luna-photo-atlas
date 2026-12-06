@@ -54,21 +54,45 @@ async function score(input,{runtime=rank.localRuntime(),fetchImpl=fetch,model=ra
  }
  return out;
 }
+// Image embeddings (SigLIP2, int8, as in the photo atlas) for the
+// reference comparison: photo vs. other photos of the same place. Labels are
+// not needed; the comparison is computed in the private repository.
+async function embed(input,{runtime=rank.localRuntime(),fetchImpl=fetch,runner=null,log=()=>{}}={}){
+ if(!runtime&&!runner)throw Error('Local image model missing: run scripts/route-luna-install-local-vision.sh first');
+ checkInput(input);
+ const run=runner||require('./lib/route-luna-photo-atlas-vision.cjs').pythonRunner();
+ const out={},total=input.places.reduce((s,p)=>s+p.photos.length,0);let n=0;
+ for(const place of input.places){
+  const images=[];
+  for(const photo of place.photos){
+   const res=await visual.fetchOne(photo,{fetchImpl,timeoutMs:12000});
+   if(res.status!=='verified_image_bytes'){out[photo.id]={error:res.status};continue;}
+   images.push({id:photo.id,data:res.input_image_url.split(',')[1]});
+  }
+  for(let i=0;i<images.length;i+=32){
+   const r=await run(images.slice(i,i+32));
+   for(const x of r?.results||[])if(typeof x.embedding==='string')out[x.id]={embedding:x.embedding};
+  }
+  n+=place.photos.length;log(n+'/'+total+' photos');
+ }
+ return out;
+}
 // Convenience for a machine that has both the archives and the model.
 async function signals(archives,options){return score(exportInput(archives),options);}
 function arg(a,f){const i=a.indexOf(f);return i<0?null:a[i+1];}
 function write(out,value){fs.mkdirSync(path.dirname(path.resolve(out)),{recursive:true});fs.writeFileSync(out,JSON.stringify(value)+'\n');}
 async function main(args){
  const [cmd]=args,out=arg(args,'--out');
- if(!out||!['export','score'].includes(cmd))throw Error('Usage: export --archive DIR [--archive DIR] --out input.json | score --input input.json --out signals.json');
+ if(!out||!['export','score','embed'].includes(cmd))throw Error('Usage: export --archive DIR [--archive DIR] --out input.json | score|embed --input input.json --out FILE');
  if(cmd==='export'){
   const archives=args.flatMap((a,i)=>a==='--archive'?[args[i+1]]:[]);
   if(!archives.length)throw Error('export needs --archive DIR');
   const input=exportInput(archives);write(out,input);
   console.log(JSON.stringify({places:input.places.length,photos:input.places.reduce((s,p)=>s+p.photos.length,0),labels_included:false}));return;
  }
- const s=await score(JSON.parse(fs.readFileSync(arg(args,'--input'),'utf8')),{log:m=>console.error(m)});write(out,s);
- console.log(JSON.stringify({photos:Object.keys(s).length,scored:Object.values(s).filter(x=>Number.isFinite(x.semantic)).length}));
+ const input=JSON.parse(fs.readFileSync(arg(args,'--input'),'utf8'));
+ const s=cmd==='embed'?await embed(input,{log:m=>console.error(m)}):await score(input,{log:m=>console.error(m)});write(out,s);
+ console.log(JSON.stringify({photos:Object.keys(s).length,done:Object.values(s).filter(x=>Number.isFinite(x.semantic)||typeof x.embedding==='string').length}));
 }
 if(require.main===module)main(process.argv.slice(2)).catch(e=>{console.error(e.message);process.exit(1);});
-module.exports={exportInput,checkInput,score,signals};
+module.exports={exportInput,checkInput,score,embed,signals};
