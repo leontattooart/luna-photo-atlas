@@ -19,7 +19,7 @@ const dumps={
   "(4,206,'moon',1,9.5,99.9);"].join('\n'),
  categorylinks:head('categorylinks',['cl_from','cl_sortkey','cl_timestamp','cl_sortkey_prefix','cl_type','cl_collation_id','cl_target_id'])+[
   "(100,'LIPA NOI 1','2026-01-01 00:00:00','','file',1,1),","(101,'LIPA, \\'NOI\\' 2)','2026-01-01 00:00:00','','file',1,1),",
-  "(205,'NIGHT B','2026-01-01 00:00:00','','subcat',1,1),","(201,'NIGHT A','2026-01-01 00:00:00','','subcat',1,1),",
+  "(205,'\u00e5','2026-01-01 00:00:00','','subcat',1,1),","(201,'\u00e0A','2026-01-01 00:00:00','','subcat',1,1),",
   "(300,'ARTICLE','2026-01-01 00:00:00','','page',1,1),","(102,'NIGHT','2026-01-01 00:00:00','','file',1,2),",
   ...Array.from({length:501},(_,i)=>"("+(100+(i%2))+",'H"+i+"','2026-01-01 00:00:00','','file',1,3),"),"(100,'H','2026-01-01 00:00:00','','file',1,3),",
   "(400,'FAR','2026-01-01 00:00:00','','file',1,6),","(102,'U','2026-01-01 00:00:00','','file',1,8);"].join('\n')
@@ -29,7 +29,9 @@ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'luna-world-cats-'));
 (async()=>{
  try{
   for(const [table,sql] of Object.entries(dumps)){
-   const input=readline.createInterface({input:Readable.from([sql+'\n']),crlfDelay:Infinity});
+   // Like main(): categorylinks as latin1 (binary sort keys), the rest as UTF-8.
+   const enc=table==='categorylinks'?'latin1':'utf8',raw=Readable.from([Buffer.from(sql+'\n',enc)]);raw.setEncoding(enc);
+   const input=readline.createInterface({input:raw,crlfDelay:Infinity});
    await K.convert({table,input,output:fs.createWriteStream(path.join(tmp,files[table]))});
   }
   assert.equal(fs.readFileSync(path.join(tmp,'lt.tsv'),'utf8').split('\n').filter(Boolean).length,7,'categories only');
@@ -38,9 +40,10 @@ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'luna-world-cats-'));
   execFileSync('python3',['-I',path.join(__dirname,'route-luna-world-commons-cats.py'),'--work',tmp,'--out',out,'--memory','1GB','--dump-date','20261001'],{stdio:['ignore','pipe','inherit']});
   const m=JSON.parse(fs.readFileSync(path.join(out,'world-cats-manifest.json'),'utf8'));
   assert.deepEqual(Object.keys(m.tiles).sort(),['n0_e90','n40_e10']);
+  assert.equal(m.sortkey_bytes,true,'sort keys from the raw bytes');
   const box=[[9.4,99.9,9.6,100.0]];
   const {entries,missing_tiles}=await C.lookup(out,box,['Category:Lipa Noi Beach','Lipa Noi Beach at night','Night subcat b','Huge category','Empty place','Far away','Ungeotagged']);
-  assert.deepEqual(missing_tiles,[]);
+  assert.deepEqual(missing_tiles,[]);assert.equal((await C.lookup(out,box,[])).exact_order,true);
   // Placed by a geotagged file: subcategories (sort key order) first, then files; no gallery pages.
   assert.deepEqual(C.members(entries,'Lipa Noi Beach').map(x=>x.title),['Category:Lipa Noi Beach at night','Category:Night subcat b','File:Lipa noi 1.jpg','File:Lipa noi 2.jpg']);
   assert.deepEqual(C.members(entries,'Lipa Noi Beach','file').map(x=>x.title),['File:Lipa noi 1.jpg','File:Lipa noi 2.jpg']);
@@ -55,6 +58,6 @@ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'luna-world-cats-'));
   assert.equal(C.members(entries,'Far away'),null);assert.equal(C.members(entries,'Ungeotagged'),null);
   assert.deepEqual((await C.lookup(out,[[48,11,48.2,11.6]],['Far away'])).entries.get('Far_away').files,['File:Far 1.jpg']);
   assert.deepEqual((await C.lookup(out,[[-40,-80,-39,-79]],['X'])).missing_tiles,['s40_w80']);
-  console.log('PASS world Commons category tiles: dump rows (sort keys with commas/quotes), categories/files only, placement by own coordinates or geotagged file, subcategories travel with the parent, API order (subcategories by sort key first), >500 members -> API, empty categories, missing -> API');
+  console.log('PASS world Commons category tiles: dump rows (sort keys with commas/quotes), categories/files only, placement by own coordinates or geotagged file, subcategories travel with the parent, API order (subcategories by binary sort key first), >500 members -> API, empty categories, missing -> API');
  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
 })().catch(e=>{console.error(e.stack||e);process.exitCode=1;});

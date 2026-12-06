@@ -79,6 +79,8 @@ def main():
         step('subcategories', f"CREATE TABLE placed2 AS SELECT lt, tile FROM placed "
                               f"UNION SELECT c2.lt, p.tile FROM placed p JOIN size s ON s.lt = p.lt AND s.n <= {LIMIT} "
                               f"JOIN cl ON cl.lt = p.lt AND cl.t = 'S' JOIN cat c2 ON c2.page_id = cl.src")
+        # Sort keys converted from the raw bytes (older loads read them as UTF-8).
+        con.execute("CREATE TABLE meta AS SELECT true AS sortkey_bytes")
         con.execute("DROP TABLE placed; DROP TABLE lt; DROP TABLE geo; CHECKPOINT")
         if a.phase == 'load':
             print('loaded: ' + db, flush=True)
@@ -90,6 +92,8 @@ def main():
     print(json.dumps({'placements': stats[0], 'categories': stats[1], 'large': stats[2], 'empty': stats[3], 'member_lines': members}), flush=True)
     if members > 4e9:
         raise SystemExit(f'{members} member lines: too large for tiles, placement rule needs review')
+    sortkey_bytes = bool(con.execute("SELECT count(*) FROM duckdb_tables() WHERE table_name = 'meta'").fetchone()[0]
+                         and con.execute("SELECT bool_and(sortkey_bytes) FROM meta").fetchone()[0])
     parts = os.path.join(a.work, 'parts')
     shutil.rmtree(parts, ignore_errors=True)
     # Member lines once per category (not per placement): the tiles then only
@@ -145,7 +149,7 @@ def main():
     manifest = {'schema': 1, 'kind': 'luna_world_commons_cats', 'dump_date': a.dump_date,
                 'built_at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'super_tile_deg': 10, 'member_limit': LIMIT,
                 'placements': stats[0], 'categories': stats[1], 'large_placements': stats[2], 'empty_placements': stats[3],
-                'member_lines': members, 'tiles': tiles, 'bytes': sum(tiles.values())}
+                'member_lines': members, 'sortkey_bytes': sortkey_bytes, 'tiles': tiles, 'bytes': sum(tiles.values())}
     with open(os.path.join(a.out, 'world-cats-manifest.json'), 'w') as f:
         json.dump(manifest, f, indent=1)
         f.write('\n')

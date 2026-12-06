@@ -416,6 +416,17 @@ const fake=async url=>{
    const large=await atlasLib.build({boxes:[BOX],areaId:'th-test-atlas',get:track,now:()=>'2026-12-03T00:00:00Z',worldCats:dir});
    assert(asked.includes('Category:Coral Cove Beach')&&!asked.includes('Category:Lipa Noi Beach'),'only the large category goes to the API');
    assert.deepEqual(counts(large),counts(atlas));
+   // Tiles without exact subcategory order (built before sortkey_bytes): a
+   // category with more qualifying subcategories than are read goes to the API.
+   const five=['Lipa_Noi_Beach_north','Lipa_Noi_Beach_south','Lipa_Noi_Beach_pier','Lipa_Noi_Beach_temple'].map(t=>'Lipa_Noi_Beach\tS\t'+t);
+   fs.writeFileSync(path.join(dir,WC.fileName('n0_e90')),zlib.gzipSync(rows.concat(five).join('\n')+'\n'));asked=[];
+   const unordered=await atlasLib.build({boxes:[BOX],areaId:'th-test-atlas',get:track,now:()=>'2026-12-03T00:00:00Z',worldCats:dir});
+   assert(asked.includes('Category:Lipa Noi Beach')&&!asked.includes('Category:Coral Cove Beach'),'unreliable order + more than 4 subcategories -> API');
+   assert.equal(unordered.stats.world_cats.api_for_subcategory_order,1);assert.deepEqual(counts(unordered),counts(atlas));
+   fs.writeFileSync(path.join(dir,'world-cats-manifest.json'),JSON.stringify({sortkey_bytes:true}));asked=[];
+   const ordered=await atlasLib.build({boxes:[BOX],areaId:'th-test-atlas',get:track,now:()=>'2026-12-03T00:00:00Z',worldCats:dir});
+   assert(!asked.includes('Category:Lipa Noi Beach'),'exact order: answered from the tiles');assert.equal(ordered.stats.world_cats.exact_order,true);
+   fs.writeFileSync(path.join(dir,WC.fileName('n0_e90')),zlib.gzipSync(rows.join('\n')+'\n'));
    fs.rmSync(path.join(dir,WC.fileName('n0_e100')));asked=[];
    const missing=await atlasLib.build({boxes:[BOX],areaId:'th-test-atlas',get:track,now:()=>'2026-12-03T00:00:00Z',worldCats:dir});
    assert(asked.includes('Category:Lipa Noi Beach'),'missing tile: API for all');assert.equal(missing.stats.world_cats,undefined);

@@ -25,7 +25,6 @@ function clTail(line){
  const c3=line.lastIndexOf(',',e-1),c2=line.lastIndexOf(',',c3-1),c1=line.lastIndexOf(',',c2-1);
  return {type:line.slice(c1+2,c2-1),target:line.slice(c3+1,e)};
 }
-const hex=s=>Buffer.from(s,'utf8').toString('hex');
 const clean=s=>String(s).replace(/[\t\n\r]/gu,' ');
 // One dump (uncompressed SQL lines) -> TSV rows.
 async function convert({table,input,output,log=()=>{}}){
@@ -40,7 +39,9 @@ async function convert({table,input,output,log=()=>{}}){
   if(table==='categorylinks'){
    const {type,target}=clTail(line),k=TYPES[type];if(!k)continue;
    const from=line.slice(1,line.indexOf(','));
-   if(k==='S'){const t=G.tuple(line);emit(from+'\t'+target+'\tS\t'+hex(t[ix.cl_sortkey])+'\n');}
+   // cl_sortkey is binary (collation key): the input must be read as latin1 so
+   // every byte survives (main() does that for categorylinks).
+   if(k==='S'){const t=G.tuple(line);emit(from+'\t'+target+'\tS\t'+Buffer.from(t[ix.cl_sortkey],'latin1').toString('hex')+'\n');}
    else emit(from+'\t'+target+'\tF\t\n');
    continue;
   }
@@ -104,7 +105,9 @@ const box=s=>String(s).split(';').map(b=>b.split(',').map(Number));
 async function main(argv){
  const [cmd,...rest]=argv,o=args(rest),log=m=>console.error('['+new Date().toISOString().slice(11,19)+'] '+m);
  if(cmd==='convert'){
-  const input=readline.createInterface({input:o.in&&o.in!=='-'?fs.createReadStream(o.in):process.stdin,crlfDelay:Infinity});
+  const raw=o.in&&o.in!=='-'?fs.createReadStream(o.in):process.stdin;
+  raw.setEncoding(o.table==='categorylinks'?'latin1':'utf8');  // binary sort keys, numbers only otherwise
+  const input=readline.createInterface({input:raw,crlfDelay:Infinity});
   const r=await convert({table:o.table,input,output:fs.createWriteStream(o.out),log});console.log(JSON.stringify(r));return;
  }
  if(cmd==='check'){

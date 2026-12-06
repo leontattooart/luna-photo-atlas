@@ -24,7 +24,13 @@ function key(name){
 }
 const asTitle=(ns,t)=>ns+':'+t.replace(/_/gu,' ');
 // Reads the entries of the wanted categories from the tiles of the boxes.
-// Returns {entries:Map(key -> {large, subcats:[Category:..], files:[File:..]}), missing_tiles}.
+// Returns {entries:Map(key -> {large, subcats:[Category:..], files:[File:..]}), missing_tiles, exact_order}.
+// exact_order: the subcategory ranks come from the raw sort-key bytes (manifest
+// sortkey_bytes). Tiles built before that read the binary sort keys as UTF-8,
+// so their subcategory order is not reliable.
+function exactOrder(dir){
+ try{return JSON.parse(fs.readFileSync(path.join(dir,'world-cats-manifest.json'),'utf8')).sortkey_bytes===true;}catch{return false;}
+}
 async function lookup(dir,boxes,names){
  const want=new Set([...names].map(key).filter(Boolean)),entries=new Map(),missing=[];
  for(const t of W.tilesFor(boxes)){
@@ -46,7 +52,7 @@ async function lookup(dir,boxes,names){
   // The same category in two tiles carries the same members: first tile wins.
   for(const [k,e] of local)if(!entries.has(k))entries.set(k,e);
  }
- return {entries,missing_tiles:missing};
+ return {entries,missing_tiles:missing,exact_order:exactOrder(dir)};
 }
 // The API answer for a category from the tiles, or null (ask the API).
 // type 'file|subcat' (subcategories first, like the API) or 'file'.

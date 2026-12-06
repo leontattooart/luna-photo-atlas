@@ -454,6 +454,9 @@ async function categoryFiles(place,{get,stats,maxSubcategories=4,world=null}){
  const fromTiles=(cat,type)=>{const m=W?W.members(world.entries,cat,type):null;if(m)world.hits++;return m;};
  for(const cat of place.categories){
   let members=fromTiles(cat,'file|subcat');
+  // Which subcategories are read depends on their order; tiles without exact
+  // order go to the API when more qualify than are read.
+  if(members&&!world.exact_order&&members.filter(m=>m.ns===14&&commons.specificCategory(stubOf(place),m.title).accept).length>maxSubcategories){members=null;world.hits--;world.order_checks=(world.order_checks||0)+1;}
   if(!members){
    let data;
    try{data=await get(membersUrl(cat));}catch(e){if(e.code==='ATLAS_REQUEST_BUDGET')throw e;stats.errors.push(('members '+cat+': '+e.message).slice(0,200));continue;}
@@ -621,7 +624,7 @@ async function build({boxes,areaId,languages=LANGUAGES,get:getImpl,fetchImpl,sle
   if(first.missing_tiles.length)log('   category tiles missing '+first.missing_tiles.join(',')+' -> API');
   else{const subs=[...first.entries.values()].flatMap(e=>e.large?[]:e.subcats).filter(t=>!first.entries.has(WC.key(t)));
    const second=await WC.lookup(worldCats,boxes,subs);for(const [k,e] of second.entries)first.entries.set(k,e);
-   catWorld={entries:first.entries,hits:0};log('   '+first.entries.size+' categories from the world tiles');}}
+   catWorld={entries:first.entries,hits:0,exact_order:first.exact_order};log('   '+first.entries.size+' categories from the world tiles');}}
  for(const p of places){
   if(budgetStop)break;
   for(const t of p.files)assoc.get(p.atlas_place_id).push({title:t,link:'wikidata_P18'});
@@ -679,7 +682,7 @@ async function build({boxes,areaId,languages=LANGUAGES,get:getImpl,fetchImpl,sle
   complete:!budgetStop&&stats.errors.length===0&&files.failed===0&&items.failed===0&&cats.failed===0&&osmFailed===0,
   vision:visionSummary,flickr:flickrSummary,commons_name_search:nameSearch,
   stats:{requests:stats.requests,retries:stats.retries||0,waited_seconds:Math.round((stats.waited_ms||0)/1000),errors:stats.errors.slice(0,60),error_count:stats.errors.length,request_budget_exhausted:budgetStop,
-   commons_geotagged_positions:files.rows.length,...(stats.world_geo?{world_geo:stats.world_geo}:{}),...(catWorld?{world_cats:{categories:catWorld.entries.size,answers_from_tiles:catWorld.hits}}:{}),saturated_cells:files.saturated+items.saturated+cats.saturated,
+   commons_geotagged_positions:files.rows.length,...(stats.world_geo?{world_geo:stats.world_geo}:{}),...(catWorld?{world_cats:{categories:catWorld.entries.size,answers_from_tiles:catWorld.hits,exact_order:!!catWorld.exact_order,api_for_subcategory_order:catWorld.order_checks||0}}:{}),saturated_cells:files.saturated+items.saturated+cats.saturated,
    wikidata_items_with_coordinates:geoByQid.size,commons_place_categories:cats.rows.length,osm_features:osmFeatures.length,osm_attached:osmMerge.attached,osm_new_places:osmMerge.added,places:scored.length,
    footprints:scored.filter(p=>p.footprint).length,pool_photos:scored.reduce((n,p)=>n+p.pool_photos,0),visual_matches:scored.reduce((n,p)=>n+p.visual_matches,0),
    photos:Object.keys(photos).length,flickr_photos:Object.values(photos).filter(x=>x.provider==='openverse_flickr').length,
