@@ -631,8 +631,15 @@ async function build({boxes,areaId,languages=LANGUAGES,get:getImpl,fetchImpl,sle
  const nameSearch=await commonsNameSearch(places,assoc,{get,stats,areaWords,maxSearches:maxNameSearches,guard,stopped:()=>budgetStop});
  if(nameSearch.searches)log('   Commons title search: '+nameSearch.searches+' searches, '+nameSearch.files+' files for '+nameSearch.places+' places');
  log('4/5 geotagged files near places');
- const geoUnique=[...new Map(files.rows.map(r=>[r.title,r])).values()];
+ // One position per file: the primary one (camera/object of the file), the
+ // same whichever source (geosearch or world tiles) delivered the rows.
+ const geoByTitle=new Map();
+ for(const r of files.rows){const was=geoByTitle.get(r.title);if(!was||(!was.primary&&r.primary))geoByTitle.set(r.title,r);}
+ const geoUnique=[...geoByTitle.values()].sort((a,b)=>a.title<b.title?-1:a.title>b.title?1:0);
  const geoLinks=linkGeoFiles(places,geoUnique);
+ // Within the per-place cap the nearest geotagged files come first (stable
+ // order: the result no longer depends on the order the rows arrived in).
+ for(const list of geoLinks.values())list.sort((a,b)=>(a.distance_m-b.distance_m)||(a.title<b.title?-1:a.title>b.title?1:0));
  const geoOf=new Map(geoUnique.map(r=>[r.title,r]));
  const wanted=new Set();
  for(const p of places){

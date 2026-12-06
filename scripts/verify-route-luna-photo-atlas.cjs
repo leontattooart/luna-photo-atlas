@@ -378,6 +378,11 @@ const fake=async url=>{
    const counts=a=>Object.fromEntries(a.places.map(p=>[p.atlas_place_id,p.strong_photos]));
    assert.deepEqual(counts(tiles),counts(atlas),'world tiles give the same places and photos as the geosearch');
    assert.equal(tiles.stats.world_geo.rows,geoFiles.length);
+   // Order independence: the same rows in reverse order give the same links.
+   for(const t of W.tilesFor([BOX]))fs.writeFileSync(path.join(dir,W.fileName(t)),zlib.gzipSync([...(byTile.get(t)||[])].reverse().join('\n')+'\n'));
+   const reversed=await atlasLib.build({boxes:[BOX],areaId:'th-test-atlas',get:noFileGeo,now:()=>'2026-12-03T00:00:00Z',worldGeo:dir});
+   const linkSet=a=>JSON.stringify(a.places.map(p=>[p.atlas_place_id,p.links.map(l=>l.id+':'+l.link)]));
+   assert.equal(linkSet(reversed),linkSet(tiles),'atlas links do not depend on the order of the position rows');
    const before=geoCalls;
    const empty=fs.mkdtempSync(path.join(os.tmpdir(),'luna-atlas-world-empty-'));
    fs.copyFileSync(path.join(dir,W.fileName('n0_e90')),path.join(empty,W.fileName('n0_e90')));  // one of two tiles only
