@@ -1,0 +1,102 @@
+name: World tiles of Commons category contents (free, public dumps)
+
+# Downloads the public Wikimedia Commons dumps linktarget (~2.2 GB),
+# geo_tags (~0.8 GB), page (~7.4 GB) and categorylinks (~12.5 GB) of ONE dump
+# date (the newest with categorylinks), keeps only the needed columns, joins
+# them with DuckDB on disk and writes 10x10 degree tiles: which files and
+# subcategories each category holds (exactly the API answer up to 500
+# members; larger categories are marked and stay with the API). The raw dumps
+# are deleted after use. Small live comparison in the Bodensee region.
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: Dump date YYYYMMDD (empty = newest with categorylinks)
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  tiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: write
+    env:
+      ROUTE_WIKIMEDIA_CONTACT: https://github.com/leontattooart
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: DuckDB + offline test
+        run: |
+          pip install duckdb==2.0.1
+          node scripts/verify-route-luna-world-cats.cjs
+      - name: Work directory on the largest disk
+        run: |
+          set -euo pipefail
+          df -h
+          sudo mkdir -p /mnt/w && sudo chown "$USER" /mnt/w
+          a=$(df --output=avail -B1 /mnt | tail -1); b=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)
+          if [ "$a" -gt "$b" ]; then echo "W=/mnt/w" >> "$GITHUB_ENV"; else echo "W=$RUNNER_TEMP/w" >> "$GITHUB_ENV"; mkdir -p "$RUNNER_TEMP/w"; fi
+      - name: Dump date
+        run: |
+          set -euo pipefail
+          D="${{ inputs.date }}"
+          if [ -z "$D" ]; then
+            for d in $(curl -fsSL https://dumps.wikimedia.org/commonswiki/ | grep -oE 'href="[0-9]{8}/' | grep -oE '[0-9]{8}' | sort -r); do
+              s=$(curl -fsSL "https://dumps.wikimedia.org/commonswiki/$d/dumpstatus.json" | python3 -c "import json,sys;j=json.load(sys.stdin)['jobs'];print(all(j.get(k,{}).get('status')=='done' for k in ('categorylinkstable','linktargettable','pagetable','geotagstable')))" || echo False)
+              [ "$s" = True ] && { D=$d; break; }
+            done
+          fi
+          [ -n "$D" ] || { echo "no complete dump"; exit 1; }
+          echo "DATE=$D" >> "$GITHUB_ENV"; echo "Dump date $D"
+      - name: Dumps -> needed columns (one dump at a time, deleted after use)
+        run: |
+          set -euo pipefail
+          for t in linktarget geo_tags page categorylinks; do
+            case $t in linktarget) o=lt.tsv;; geo_tags) o=geo.tsv;; page) o=page.tsv;; categorylinks) o=cl.tsv;; esac
+            f="$W/$t.sql.gz"; u="https://dumps.wikimedia.org/commonswiki/$DATE/commonswiki-$DATE-$t.sql.gz"
+            ok=0; for i in 1 2 3 4 5 6 7 8; do curl -fsSL -C - --retry 5 -o "$f" "$u" && { ok=1; break; }; echo "retry $i"; sleep 30; done
+            [ $ok = 1 ]; gzip -t "$f"
+            echo "$(date -u +%T) convert $t ($(du -h "$f" | cut -f1))"
+            gzip -dc "$f" | node --max-old-space-size=4000 scripts/route-luna-world-commons-cats.cjs convert --table $t --out "$W/$o"
+            rm -f "$f"; ls -la "$W"; df -h "$W"
+          done
+      - name: Join and write tiles (DuckDB on disk)
+        run: |
+          set -euo pipefail
+          mkdir -p "$W/tmp"
+          python3 -I scripts/route-luna-world-commons-cats.py --work "$W" --out "$W/tiles" --temp "$W/tmp" --memory 11GB --dump-date "$DATE"
+          rm -rf "$W"/*.tsv "$W/cats.duckdb" "$W/tmp"
+          du -sh "$W/tiles"; ls "$W/tiles" | wc -l
+      - name: Live comparison at the Bodensee (about 150 small requests)
+        run: |
+          node scripts/route-luna-world-commons-cats.cjs compare --dir "$W/tiles" --box "47.4,8.9,47.9,9.8" --sample 150 --out "$W/tiles/world-cats-compare.json" || echo "comparison failed (tiles are kept)"
+      - name: Keep the tiles as a workflow artifact too (safety copy, 30 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-commons-cats-${{ env.DATE }}
+          path: ${{ env.W }}/tiles
+          retention-days: 30
+          compression-level: 0
+      - name: Publish as release world-commons-cats (tar in parts below 2 GB)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$W"
+          tar -cf world-commons-cats-tiles.tar -C tiles $(cd tiles && ls world-cats-*.tsv.gz)
+          split -b 1900m -d -a 2 world-commons-cats-tiles.tar world-commons-cats-tiles.tar.part-
+          rm world-commons-cats-tiles.tar; ls -la
+          R=world-commons-cats
+          gh release delete "$R" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$R" --repo "$GITHUB_REPOSITORY" --title "World tiles of Commons category contents ($DATE)" \
+            --notes "Which files and subcategories each Wikimedia Commons category holds, from the public dumps categorylinks + linktarget + page + geo_tags ($DATE). 10x10 degree gzip TSV tiles (category, kind S/F/E/L, member) in a tar split into parts: cat world-commons-cats-tiles.tar.part-* > world-commons-cats-tiles.tar. Manifest and live comparison alongside." \
+            world-commons-cats-tiles.tar.part-* tiles/world-cats-manifest.json $( [ -f tiles/world-cats-compare.json ] && echo tiles/world-cats-compare.json )
