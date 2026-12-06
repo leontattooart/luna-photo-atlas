@@ -1,7 +1,7 @@
 name: World tiles of Commons file positions (free, public dumps)
 
 # Downloads the public Wikimedia Commons database dumps geo_tags (~0.8 GB) and
-# page (~7.4 GB, streamed, never stored) and writes 10x10 degree tiles of all
+# page (~7.4 GB, deleted after use) and writes 10x10 degree tiles of all
 # files with a position (file name + position). No API requests except the
 # small live comparison of the probe. The raw dumps are deleted afterwards.
 #   scope probe-de: Germany only + live comparison  -> release world-commons-geo-probe
@@ -42,10 +42,12 @@ jobs:
           curl -fsSL --retry 5 -o "$RUNNER_TEMP/geo_tags.sql.gz" "$DUMPS/commonswiki-latest-geo_tags.sql.gz"
           BBOX=""
           [ "${{ inputs.scope }}" = probe-de ] && BBOX="--bbox 47.27,5.87,55.06,15.04"
-          curl -fsSL --retry 5 "$DUMPS/commonswiki-latest-page.sql.gz" | \
-            node --max-old-space-size=5000 scripts/route-luna-world-commons-geo.cjs build --geo "$RUNNER_TEMP/geo_tags.sql.gz" --page - \
+          # Download first (with resume): a stream stalls while the positions are read.
+          for i in 1 2 3 4 5 6; do curl -fsSL -C - --retry 5 -o "$RUNNER_TEMP/page.sql.gz" "$DUMPS/commonswiki-latest-page.sql.gz" && break; echo "retry $i"; sleep 20; done
+          gzip -t "$RUNNER_TEMP/page.sql.gz"; df -h "$RUNNER_TEMP"
+          node --max-old-space-size=5000 scripts/route-luna-world-commons-geo.cjs build --geo "$RUNNER_TEMP/geo_tags.sql.gz" --page "$RUNNER_TEMP/page.sql.gz" \
               --out "$RUNNER_TEMP/tiles" $BBOX --dump-date "$(date -u -d "$DATE" +%Y%m%d)"
-          rm -f "$RUNNER_TEMP/geo_tags.sql.gz"
+          rm -f "$RUNNER_TEMP/geo_tags.sql.gz" "$RUNNER_TEMP/page.sql.gz"
           du -sh "$RUNNER_TEMP/tiles"; ls "$RUNNER_TEMP/tiles" | wc -l
       - name: Live comparison in Germany (about 40 small geosearch requests)
         run: |
