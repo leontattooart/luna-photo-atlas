@@ -5,13 +5,13 @@ name: World tiles of Commons file positions (free, public dumps)
 # files with a position (file name + position). No API requests except the
 # small live comparison of the probe. The raw dumps are deleted afterwards.
 #   scope probe-de: Germany only + live comparison  -> release world-commons-geo-probe
-#   scope world:    the whole world                 -> release world-commons-geo
+#   scope world:    the whole world + the same live comparison in Germany -> release world-commons-geo
 on:
   workflow_dispatch:
     inputs:
       scope:
         description: probe-de or world
-        default: probe-de
+        default: world
         type: choice
         options: [probe-de, world]
 
@@ -47,8 +47,7 @@ jobs:
               --out "$RUNNER_TEMP/tiles" $BBOX --dump-date "$(date -u -d "$DATE" +%Y%m%d)"
           rm -f "$RUNNER_TEMP/geo_tags.sql.gz"
           du -sh "$RUNNER_TEMP/tiles"; ls "$RUNNER_TEMP/tiles" | wc -l
-      - name: Live comparison (probe only, about 40 small geosearch requests)
-        if: inputs.scope == 'probe-de'
+      - name: Live comparison in Germany (about 40 small geosearch requests)
         run: |
           set -euo pipefail
           node scripts/route-luna-world-commons-geo.cjs compare --dir "$RUNNER_TEMP/tiles" --cells 40 \
