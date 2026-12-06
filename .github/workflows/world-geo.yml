@@ -54,11 +54,23 @@ jobs:
           set -euo pipefail
           node scripts/route-luna-world-commons-geo.cjs compare --dir "$RUNNER_TEMP/tiles" --cells 40 \
             --boxes "47.27,5.87,55.06,15.04;47.4,8.9,47.9,9.8;47.6,9.0,47.75,9.25" --out "$RUNNER_TEMP/tiles/world-geo-compare.json"
-      - name: Publish tiles as release assets
+      - name: Keep the tiles as a workflow artifact too (safety copy, 30 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-commons-geo-${{ inputs.scope }}
+          path: ${{ runner.temp }}/tiles
+          retention-days: 30
+          compression-level: 0
+      - name: Publish tiles as release assets (one tar, no per-file upload limit)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           R=world-commons-geo; [ "${{ inputs.scope }}" = probe-de ] && R=world-commons-geo-probe
-          gh release view "$R" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$R" --repo "$GITHUB_REPOSITORY" --title "World tiles of Commons file positions ($R)" --notes "File name + position of every Wikimedia Commons file with coordinates, from the public database dumps geo_tags + page. 10x10 degree gzip TSV tiles: lat, lon, primary, type, page_id, title."
-          gh release upload "$R" --repo "$GITHUB_REPOSITORY" --clobber "$RUNNER_TEMP"/tiles/*
+          cd "$RUNNER_TEMP"
+          tar -cf world-commons-geo-tiles.tar -C tiles $(cd tiles && ls world-geo-*.tsv.gz)
+          ls -la world-commons-geo-tiles.tar
+          # A new build replaces the release completely (old partial uploads included).
+          gh release delete "$R" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$R" --repo "$GITHUB_REPOSITORY" --title "World tiles of Commons file positions ($R)" --notes "File name + position of every Wikimedia Commons file with coordinates, from the public database dumps geo_tags + page. world-commons-geo-tiles.tar holds 10x10 degree gzip TSV tiles (lat, lon, primary, type, page_id, title); manifest and live comparison alongside." \
+            world-commons-geo-tiles.tar tiles/world-geo-manifest.json $( [ -f tiles/world-geo-compare.json ] && echo tiles/world-geo-compare.json )
