@@ -4,7 +4,7 @@
 // no paid call, no database write, no publication.
 //
 //   build   --area <luna-area.json> | --boxes "s,w,n,e;s,w,n,e" --id <area-id> --out <atlas.json> [--max-requests N] [--vision local]
-//   preset  <koh-samui|bodensee> --out <atlas.json> [--vision local]   (the windows of existing Luna areas)
+//   preset  <koh-samui|bodensee|muenchen> --out <atlas.json> [--vision local]   (the windows of existing Luna areas)
 //   --vision local: free local SigLIP2 pass (B12 model in ROUTE_B12_HOME)
 //   --vision-cache FILE: reuse model results of earlier builds (gzip JSON lines)
 //   --world-geo DIR: Commons file positions from the extracted world tiles (release world-commons-geo)
@@ -31,10 +31,13 @@ function parseBoxes(text){return String(text).split(';').filter(Boolean).map(b=>
 function write(file,value){fs.mkdirSync(path.dirname(path.resolve(file)),{recursive:true});fs.writeFileSync(file,JSON.stringify(value));}
 // areaWords: words a Flickr title/tag must contain for the mutual visual basis
 // (places without Commons photos), see route-luna-photo-atlas-flickr.cjs.
+const MUENCHEN_BOXES=[[48.06,11.36,48.155,11.54],[48.06,11.54,48.155,11.73],[48.155,11.36,48.25,11.54],[48.155,11.54,48.25,11.73]];
 function presetBoxes(name){
  if(name==='koh-samui')return {id:'th-koh-samui-photo-atlas',areaWords:['samui','koh samui','ko samui','thailand'],boxes:require('./lib/route-luna-koh-samui.cjs').SUBAREAS.map(s=>[...s.box])};
  if(name==='bodensee')return {id:'de-at-ch-bodensee-photo-atlas',areaWords:['bodensee','lake constance','konstanz','constance','überlingen','meersburg','friedrichshafen','lindau','bregenz','radolfzell','kreuzlingen','romanshorn','rorschach','reichenau','mainau','langenargen','kressbronn','wasserburg','unteruhldingen'],boxes:require('./lib/route-luna-bodensee-regional.cjs').BOXES.map(b=>[...b])};
- throw Error('Unknown preset (koh-samui, bodensee)');
+ // München (user request 2026-12-08): city area in four windows (south/north x west/east).
+ if(name==='muenchen')return {id:'de-muenchen-photo-atlas',areaWords:['münchen','muenchen','munich','monaco di baviera','bayern','bavaria'],boxes:MUENCHEN_BOXES.map(b=>[...b])};
+ throw Error('Unknown preset (koh-samui, bodensee, muenchen)');
 }
 // flickr: {maxQueries, areaWords} or null (Openverse, registered client from
 // OPENVERSE_CLIENT_ID / OPENVERSE_CLIENT_SECRET when set).

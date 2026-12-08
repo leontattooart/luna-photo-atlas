@@ -10,7 +10,7 @@ on:
       preset:
         description: Area to build
         type: choice
-        options: [all, koh-samui, bodensee]
+        options: [all, koh-samui, bodensee, muenchen]
         default: all
       world_geo:
         description: Read Commons file positions from the world tiles (release world-commons-geo) instead of the geosearch
@@ -39,6 +39,7 @@ jobs:
           parts=()
           if [ "$PRESET" = all ] || [ "$PRESET" = koh-samui ]; then for k in 1 2 3 4 5; do parts+=("{\"preset\":\"koh-samui\",\"part\":$k}"); done; fi
           if [ "$PRESET" = all ] || [ "$PRESET" = bodensee ]; then for k in 1 2 3 4 5 6; do parts+=("{\"preset\":\"bodensee\",\"part\":$k}"); done; fi
+          if [ "$PRESET" = all ] || [ "$PRESET" = muenchen ]; then for k in 1 2 3 4; do parts+=("{\"preset\":\"muenchen\",\"part\":$k}"); done; fi
           echo "matrix={\"include\":[$(IFS=,; echo "${parts[*]}")]}" >> "$GITHUB_OUTPUT"
   build:
     needs: plan
@@ -146,7 +147,7 @@ jobs:
         run: |
           set -euo pipefail
           A="$RUNNER_TEMP/atlas"; R=atlas; files=()
-          for preset in koh-samui bodensee; do
+          for preset in koh-samui bodensee muenchen; do
             parts=""
             for f in "$A"/part-$preset-*.json; do [ -f "$f" ] && parts="$parts --atlas $f"; done
             [ -n "$parts" ] || continue
