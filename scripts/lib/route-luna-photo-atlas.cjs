@@ -311,8 +311,32 @@ const OSM_FILTERS=['["tourism"~"^(attraction|museum|viewpoint|zoo|theme_park|gal
  '["natural"~"^(beach|bay|cape|peak|waterfall|cave_entrance|cliff|hot_spring)$"]','["waterway"="waterfall"]',
  '["historic"~"^(castle|ruins|monument|archaeological_site|city_gate|fort|manor|church|monastery|tower|palace|ship|building)$"]',
  '["amenity"="place_of_worship"]','["leisure"~"^(park|garden|nature_reserve)$"]','["man_made"~"^(lighthouse|pier)$"]','["boundary"="national_park"]'];
+// L41 inside Luna (user decision 2026-12-09): bookable activities enter the
+// atlas like any other OSM place. They become leads only with enough free
+// photos (same tiers as every place) and then pass ALL normal Luna checks;
+// there is no separate experience pipeline and no card without photos.
+// Cafés stay out (free photos almost never exist). Clubs/teams/schools are
+// for members, not travellers, and never enter the atlas as activities.
+const EXPERIENCE_OSM=Object.freeze({
+ escape_room:['["leisure"="escape_game"]'],lasertag:['["sport"="laser_tag"]','["leisure"="laser_tag"]'],padel:['["sport"="padel"]'],
+ climbing:['["sport"="climbing"]["leisure"="sports_centre"]','["sport"="climbing"]["building"]'],karting:['["sport"="karting"]'],
+ trampoline:['["leisure"="trampoline_park"]'],bowling:['["leisure"="bowling_alley"]'],minigolf:['["leisure"="miniature_golf"]'],
+ combat_sports:['["leisure"="stadium"]["sport"="muay_thai"]','["leisure"="stadium"]["sport"="boxing"]','["leisure"="stadium"]["sport"="kickboxing"]'],
+ paddling:['["sport"="canoe"]','["sport"="rafting"]','["sport"="stand_up_paddleboarding"]','["amenity"="boat_rental"]'],
+ water_park:['["leisure"="water_park"]'],theme_park:['["tourism"="theme_park"]'],zoo:['["tourism"~"^(zoo|aquarium)$"]'],
+});
+const EXPERIENCE_FILTERS=[...new Set(Object.values(EXPERIENCE_OSM).flat())].filter(f=>!f.startsWith('["tourism"'));
+const EXPERIENCE_MEMBER_ONLY=/\b(e\.\s?v\.?|ev|verein|abteilung|abt\.|tsv|sv|vfb|vfl|turngemeinde|sportgemeinschaft|ortsgruppe|sektion|team|dojo|kampfsportschule|karateschule|budo|akademie|club)\b/iu;
+// Category key, null (no activity) or false (an activity for members only: dropped).
+function experienceOf(t){
+ const has=f=>[...f.matchAll(/\["([^"]+)"(?:(=|~)"([^"]+)")?\]/gu)].every(([,k,op,v])=>v===undefined?k in t:op==='~'?new RegExp(v,'u').test(String(t[k]??'')):t[k]===v);
+ const key=Object.keys(EXPERIENCE_OSM).find(k=>EXPERIENCE_OSM[k].some(has));
+ if(!key)return null;
+ if(EXPERIENCE_MEMBER_ONLY.test(String(t.name||''))||['private','members','customers'].includes(t.access)||t.club)return false;
+ return key;
+}
 function overpassUrl([s,w,n,e],endpoint=OVERPASS){
- const q='[out:json][timeout:170];('+OSM_FILTERS.map(f=>'nwr["name"]'+f+'('+[s,w,n,e].join(',')+');').join('')+');out tags center bb qt;';
+ const q='[out:json][timeout:170];('+[...OSM_FILTERS,...EXPERIENCE_FILTERS].map(f=>'nwr["name"]'+f+'('+[s,w,n,e].join(',')+');').join('')+');out tags center bb qt;';
  return endpoint+'?data='+encodeURIComponent(q);
 }
 const OSM_NATURE=t=>/^(beach|bay|cape|peak|waterfall|cave_entrance|cliff|hot_spring)$/u.test(t.natural||'')||t.waterway==='waterfall'||
@@ -342,8 +366,10 @@ function osmFeature(el){
   if(km([b[0],b[1]],[b[2],b[3]])<=4)footprint=b.map(x=>+x.toFixed(6));
  }
  const labels=Object.fromEntries(Object.entries(t).filter(([k,v])=>/^name:[a-z]{2}$/u.test(k)&&typeof v==='string').map(([k,v])=>[k.slice(5),v]));
+ const experience=experienceOf(t);
+ if(experience===false)return null;
  const refs=commonsRefs(t);
- return {osm_id:'osm:'+el.type+'/'+el.id,name:t.name,labels,aliases:[t.alt_name,t.old_name,t.int_name].filter(x=>typeof x==='string'),
+ return {...(experience?{experience}:{}),osm_id:'osm:'+el.type+'/'+el.id,name:t.name,labels,aliases:[t.alt_name,t.old_name,t.int_name].filter(x=>typeof x==='string'),
   wikidata:/^Q\d+$/u.test(t.wikidata||'')?t.wikidata:null,latitude:+lat.toFixed(6),longitude:+lon.toFixed(6),footprint,
   kind:OSM_NATURE(t)?'nature':'site',files:refs.files,categories:refs.categories};
 }
@@ -365,9 +391,10 @@ function mergeOsm(places,features){
    target.osm_ids=[...new Set([...(target.osm_ids||[]),f.osm_id])].slice(0,4);
    target.files=[...new Set([...target.files,...f.files])].slice(0,6);
    target.categories=[...new Set([...target.categories,...f.categories])].slice(0,4);
+   if(f.experience&&!target.experience)target.experience=f.experience;
    attached++;continue;
   }
-  const p={atlas_place_id:f.osm_id,qid:f.wikidata,label:f.name,labels:f.labels,aliases:f.aliases,latitude:f.latitude,longitude:f.longitude,
+  const p={...(f.experience?{experience:f.experience}:{}),atlas_place_id:f.osm_id,qid:f.wikidata,label:f.name,labels:f.labels,aliases:f.aliases,latitude:f.latitude,longitude:f.longitude,
    ...(f.footprint?{footprint:f.footprint}:{}),kind:f.kind,types:[],sitelinks:0,wikivoyage:false,heritage:false,files:f.files,categories:f.categories,osm_ids:[f.osm_id]};
   places.push(p);if(f.wikidata)byQid.set(f.wikidata,p);added++;
  }
@@ -871,11 +898,17 @@ function townNames(atlas){
 }
 const leadScore=p=>(p.strong_photos+(p.visual_matches||0))*Math.log2((p.sitelinks||0)+2);
 const isExcluded=(exclude,p)=>exclude.some(x=>typeof x==='string'&&(x===p.qid||nameScore({name:x},{...p,name:p.label})>=2));
+// Activities get a fixed share of the leads (they rarely have many sitelinks
+// and would otherwise always rank behind churches and lakes). Without any
+// activity in the atlas the result is exactly the old list.
+const EXPERIENCE_SHARE=0.2;
 function promptLeads(atlas,{window=null,exclude=[],limit=20}={}){
  const sameAsTown=townNames(atlas);
- return atlas.places.filter(p=>isLead(p,{sameAsTown})&&(!window||inBox(p.latitude,p.longitude,window))&&!isExcluded(exclude,p))
-  .sort((a,b)=>leadScore(b)-leadScore(a))
-  .slice(0,limit).map(p=>({name:p.label,...(p.labels.en&&p.labels.en!==p.label?{name_en:p.labels.en}:{}),
+ const ranked=atlas.places.filter(p=>isLead(p,{sameAsTown})&&(!window||inBox(p.latitude,p.longitude,window))&&!isExcluded(exclude,p))
+  .sort((a,b)=>leadScore(b)-leadScore(a));
+ const activities=new Set(ranked.filter(p=>p.experience).slice(0,Math.ceil(limit*EXPERIENCE_SHARE)));
+ const rest=new Set(ranked.filter(p=>!activities.has(p)).slice(0,limit-activities.size));
+ return ranked.filter(p=>activities.has(p)||rest.has(p)).map(p=>({name:p.label,...(p.experience?{experience:p.experience}:{}),...(p.labels.en&&p.labels.en!==p.label?{name_en:p.labels.en}:{}),
    ...(Object.entries(p.labels).find(([k])=>!['de','en'].includes(k))?{local_name:Object.entries(p.labels).find(([k])=>!['de','en'].includes(k))[1]}:{}),
    latitude:+p.latitude.toFixed(4),longitude:+p.longitude.toFixed(4),free_photos:p.strong_photos+(p.visual_matches||0),...(p.qid?{wikidata:p.qid}:{})}));
 }
@@ -884,6 +917,6 @@ function summary(atlas){
   vision:atlas.vision,flickr:atlas.flickr||null,top_places:atlas.places.slice(0,25).map(p=>({label:p.label,kind:p.kind,tier:p.tier,strong:p.strong_photos,visual_matches:p.visual_matches,pool:p.pool_photos,flickr:p.links.filter(l=>l.link==='atlas_flickr_name').length,authors:p.distinct_authors,footprint:Boolean(p.footprint)})),
   clusters:atlas.clusters.length};
 }
-module.exports={timeoutFor,imageInfoBatches,OVERPASS,OVERPASS_ENDPOINTS,searchTerms,commonsSearchUrl,commonsNameHits,commonsNameSearch,overpassUrl,osmFeature,mergeOsm,commonsRefs,distanceM,poolRadiusOf,POOL_LINKS,VERSION,FILE,REF_FILE,TIERS,LINKS,STRONG,COMMONS,WIKIDATA,GEO_LIMIT,km,checkBoxes,cellsFor,circle,split,
+module.exports={EXPERIENCE_OSM,EXPERIENCE_FILTERS,EXPERIENCE_SHARE,experienceOf,timeoutFor,imageInfoBatches,OVERPASS,OVERPASS_ENDPOINTS,searchTerms,commonsSearchUrl,commonsNameHits,commonsNameSearch,overpassUrl,osmFeature,mergeOsm,commonsRefs,distanceM,poolRadiusOf,POOL_LINKS,VERSION,FILE,REF_FILE,TIERS,LINKS,STRONG,COMMONS,WIKIDATA,GEO_LIMIT,km,checkBoxes,cellsFor,circle,split,
  geoUrl,entitiesUrl,membersUrl,imageInfoUrl,namesOf,core,nameScore,placeFromEntity,placeFromCategory,kindOf,linkGeoFiles,
  tierOf,scorePlace,strongRecord,makeGetter,clusters,geoScan,build,merge,verify,install,installFromEnv,covers,load,forCampaign,lookup,servedLinks,photosForCandidate,isLead,townNames,leadScore,isExcluded,promptLeads,summary};

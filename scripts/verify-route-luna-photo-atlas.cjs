@@ -432,5 +432,37 @@ const fake=async url=>{
    assert(asked.includes('Category:Lipa Noi Beach'),'missing tile: API for all');assert.equal(missing.stats.world_cats,undefined);
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
  }
- console.log('L31 photo atlas verified: geometry, quadtree, Wikidata/Commons places, linking, lookup, Luna records, marker, pinning, free screen, replay ('+geoCalls+' simulated geosearch calls, '+providerCalls+' provider calls in screen)');
+ // L41 inside Luna: activities are ordinary atlas places with a fixed lead share.
+ {
+  const X=atlasLib;
+  assert.equal(X.experienceOf({name:'Boulderwelt Ost',sport:'climbing',leisure:'sports_centre'}),'climbing');
+  assert.equal(X.experienceOf({name:'Tierpark Hellabrunn',tourism:'zoo'}),'zoo');
+  assert.equal(X.experienceOf({name:'Kanu-Club Turngemeinde e.V.',sport:'canoe'}),false,'member club dropped');
+  assert.equal(X.experienceOf({name:'Karate Team Bodensee',sport:'climbing',leisure:'sports_centre'}),false);
+  assert.equal(X.experienceOf({name:'Halle',sport:'karting',access:'members'}),false);
+  assert.equal(X.experienceOf({name:'Dom',amenity:'place_of_worship'}),null,'ordinary places unchanged');
+  assert.equal(X.experienceOf({name:'Café',amenity:'cafe'}),null,'cafés stay out');
+  assert.equal(X.osmFeature({type:'node',id:1,lat:48.1,lon:11.5,tags:{name:'Kanu-Club Turngemeinde e.V.',sport:'canoe'}}),null);
+  const f=X.osmFeature({type:'node',id:2,lat:48.1,lon:11.5,tags:{name:'Kartbahn Alemannenring',sport:'karting',wikimedia_commons:'File:Kart.jpg'}});
+  assert.equal(f.experience,'karting'); assert.deepEqual(f.files,['File:Kart.jpg']);
+  assert.equal(X.osmFeature({type:'node',id:3,lat:48.1,lon:11.5,tags:{name:'Schloss',historic:'castle'}}).experience,undefined);
+  const url=decodeURIComponent(X.overpassUrl([47,9,48,10]));
+  assert.match(url,/nwr\["name"\]\["leisure"="escape_game"\]\(47,9,48,10\);/); assert.doesNotMatch(url,/amenity"="cafe/);
+  const places=[]; X.mergeOsm(places,[f]); assert.equal(places[0].experience,'karting');
+  const host=[{atlas_place_id:'wd:Q9',qid:'Q9',label:'Bodensee-Therme',labels:{},aliases:[],latitude:47.6,longitude:9.4,kind:'site',files:[],categories:[]}];
+  X.mergeOsm(host,[{...f,name:'Bodensee-Therme',wikidata:'Q9',experience:'water_park',latitude:47.6,longitude:9.4}]);
+  assert.equal(host[0].experience,'water_park','activity marker attaches to the Wikidata place');
+  // Lead share: 25 sights outrank 6 activities; 4 of 20 leads are activities, no more.
+  const mk=(i,exp,strong)=>({atlas_place_id:'p'+i,qid:null,label:'Ort Nummer '+i,labels:{},kind:'site',tier:X.TIERS.RICH,strong_photos:strong,sitelinks:exp?0:30,latitude:47.6,longitude:9.4,...(exp?{experience:'climbing'}:{})});
+  const plain={places:Array.from({length:25},(_,i)=>mk(i,false,20))};
+  const before=X.promptLeads(plain);
+  assert.equal(before.length,20); assert(before.every(l=>!l.experience));
+  const mixed={places:[...plain.places,...Array.from({length:6},(_,i)=>mk(100+i,true,8))]};
+  const leadsMixed=X.promptLeads(mixed);
+  assert.equal(leadsMixed.length,20); assert.equal(leadsMixed.filter(l=>l.experience).length,4);
+  assert.deepEqual(leadsMixed.filter(l=>!l.experience).map(l=>l.name),before.slice(0,16).map(l=>l.name),'the best sights keep their places');
+  const thin={places:[...plain.places,{...mk(200,true,1),tier:X.TIERS.THIN}]};
+  assert.deepEqual(X.promptLeads(thin),before,'an activity without enough free photos is never a lead');
+ }
+ console.log('L31 photo atlas verified: geometry, quadtree, Wikidata/Commons places, linking, lookup, Luna records, marker, pinning, free screen, activities (L41), replay ('+geoCalls+' simulated geosearch calls, '+providerCalls+' provider calls in screen)');
 })().catch(e=>{console.error(e.stack||e);process.exitCode=1;});
