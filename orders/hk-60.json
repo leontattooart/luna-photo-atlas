@@ -1,0 +1,199 @@
+{
+ "schema": 1,
+ "kind": "luna_country_order",
+ "engine": "L43",
+ "territory": true,
+ "id": "hk-60",
+ "country_code": "HK",
+ "country_qid": null,
+ "country_name": "Hongkong",
+ "target": 60,
+ "method": "territory areas from editorial/route-luna-territory-areas.json; quota by agreed weights (22/16/9/8/5)",
+ "cities": [
+  {
+   "key": "hong-kong-island",
+   "name": "Hong Kong Island",
+   "qid": null,
+   "name_en": "Hong Kong Island",
+   "kind": "island",
+   "province": "Hong Kong",
+   "lat": 22.24,
+   "lon": 114.19,
+   "radius_km": 7.1,
+   "boxes": [
+    [
+     22.19,
+     114.12,
+     22.29,
+     114.26
+    ]
+   ],
+   "area_words": [
+    "hong kong island",
+    "hong kong",
+    "hongkong",
+    "central",
+    "sheung wan",
+    "wan chai",
+    "causeway bay",
+    "victoria peak",
+    "stanley",
+    "repulse bay",
+    "aberdeen"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 22
+  },
+  {
+   "key": "kowloon",
+   "name": "Kowloon",
+   "qid": null,
+   "name_en": "Kowloon",
+   "kind": "settlement",
+   "province": "Hong Kong",
+   "lat": 22.32,
+   "lon": 114.19,
+   "radius_km": 4.7,
+   "boxes": [
+    [
+     22.29,
+     114.14,
+     22.35,
+     114.24
+    ]
+   ],
+   "area_words": [
+    "kowloon",
+    "hong kong",
+    "hongkong",
+    "tsim sha tsui",
+    "mong kok",
+    "yau ma tei",
+    "sham shui po",
+    "wong tai sin",
+    "kowloon city"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 16
+  },
+  {
+   "key": "new-territories",
+   "name": "New Territories",
+   "qid": null,
+   "name_en": "New Territories",
+   "kind": "region",
+   "province": "Hong Kong",
+   "lat": 22.46,
+   "lon": 114.16,
+   "radius_km": 20.4,
+   "boxes": [
+    [
+     22.35,
+     113.9,
+     22.57,
+     114.42
+    ]
+   ],
+   "area_words": [
+    "new territories",
+    "hong kong",
+    "hongkong",
+    "sai kung",
+    "sha tin",
+    "tai po",
+    "tsuen wan",
+    "tuen mun",
+    "yuen long",
+    "lion rock",
+    "tai mo shan"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 9
+  },
+  {
+   "key": "lantau",
+   "name": "Lantau",
+   "qid": null,
+   "name_en": "Lantau Island",
+   "kind": "island",
+   "province": "Hong Kong",
+   "lat": 22.265,
+   "lon": 113.945,
+   "radius_km": 10.4,
+   "boxes": [
+    [
+     22.2,
+     113.83,
+     22.33,
+     114.06
+    ]
+   ],
+   "area_words": [
+    "lantau",
+    "lantau island",
+    "hong kong",
+    "hongkong",
+    "tai o",
+    "ngong ping",
+    "tian tan buddha",
+    "mui wo",
+    "tung chung"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 8
+  },
+  {
+   "key": "lamma-cheung-chau",
+   "name": "Lamma & Cheung Chau",
+   "qid": null,
+   "name_en": "Lamma Island and Cheung Chau",
+   "kind": "island",
+   "province": "Hong Kong",
+   "lat": 22.215,
+   "lon": 114.125,
+   "radius_km": 3.5,
+   "boxes": [
+    [
+     22.19,
+     114.1,
+     22.24,
+     114.15
+    ],
+    [
+     22.19,
+     114.01,
+     22.22,
+     114.04
+    ]
+   ],
+   "area_words": [
+    "lamma & cheung chau",
+    "lamma island and cheung chau",
+    "hong kong",
+    "hongkong",
+    "lamma",
+    "cheung chau",
+    "yung shue wan",
+    "sok kwu wan"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 5
+  }
+ ],
+ "alternatives": [],
+ "merged": [],
+ "publication_allowed": false,
+ "app_status": {
+  "code": "HK",
+  "in_app": false,
+  "destinations": [],
+  "luna_places": 0,
+  "cover": false,
+  "text": false
+ }
+}

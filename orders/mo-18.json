@@ -1,0 +1,112 @@
+{
+ "schema": 1,
+ "kind": "luna_country_order",
+ "engine": "L43",
+ "territory": true,
+ "id": "mo-18",
+ "country_code": "MO",
+ "country_qid": null,
+ "country_name": "Macau",
+ "target": 18,
+ "method": "territory areas from editorial/route-luna-territory-areas.json; quota by agreed weights (10/5/3)",
+ "cities": [
+  {
+   "key": "macau-halbinsel",
+   "name": "Macau-Halbinsel",
+   "qid": null,
+   "name_en": "Macau Peninsula",
+   "kind": "settlement",
+   "province": "Macau",
+   "lat": 22.2,
+   "lon": 113.54,
+   "radius_km": 2.4,
+   "boxes": [
+    [
+     22.18,
+     113.52,
+     22.22,
+     113.56
+    ]
+   ],
+   "area_words": [
+    "macau-halbinsel",
+    "macau peninsula",
+    "macau",
+    "senado square",
+    "ruins of st. paul",
+    "guia",
+    "a-ma"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 10
+  },
+  {
+   "key": "taipa-cotai",
+   "name": "Taipa & Cotai",
+   "qid": null,
+   "name_en": "Taipa and Cotai",
+   "kind": "island",
+   "province": "Macau",
+   "lat": 22.1525,
+   "lon": 113.56,
+   "radius_km": 2.8,
+   "boxes": [
+    [
+     22.135,
+     113.53,
+     22.17,
+     113.59
+    ]
+   ],
+   "area_words": [
+    "taipa & cotai",
+    "taipa and cotai",
+    "macau",
+    "taipa",
+    "cotai"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 5
+  },
+  {
+   "key": "coloane",
+   "name": "Coloane",
+   "qid": null,
+   "name_en": "Coloane",
+   "kind": "island",
+   "province": "Macau",
+   "lat": 22.12,
+   "lon": 113.5625,
+   "radius_km": 2.2,
+   "boxes": [
+    [
+     22.105,
+     113.54,
+     22.135,
+     113.585
+    ]
+   ],
+   "area_words": [
+    "coloane",
+    "macau",
+    "hac sa"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 3
+  }
+ ],
+ "alternatives": [],
+ "merged": [],
+ "publication_allowed": false,
+ "app_status": {
+  "code": "MO",
+  "in_app": false,
+  "destinations": [],
+  "luna_places": 0,
+  "cover": false,
+  "text": false
+ }
+}
