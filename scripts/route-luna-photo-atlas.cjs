@@ -15,6 +15,8 @@
 //   merge   --atlas <part1.json> --atlas <part2.json> ... --out <atlas.json>   (parallel window builds)
 //   preset  <name> --part <k>: only window k (one runner per window)
 //   summary --atlas <a.json>
+//   order-parts <order.json>                 (L43 country order from the Luna repo: one build part per grid cell)
+//   order <order.json> --part <city>.<k> --out <atlas.json>   (build one cell of one destination)
 const fs=require('node:fs'),path=require('node:path');
 const atlasLib=require('./lib/route-luna-photo-atlas.cjs');
 function args(list){
@@ -38,6 +40,27 @@ function presetBoxes(name){
  // München (user request 2026-12-08): city area in four windows (south/north x west/east).
  if(name==='muenchen')return {id:'de-muenchen-photo-atlas',areaWords:['münchen','muenchen','munich','monaco di baviera','bayern','bavaria'],boxes:MUENCHEN_BOXES.map(b=>[...b])};
  throw Error('Unknown preset (koh-samui, bodensee, muenchen)');
+}
+// L43 country order (written by the Luna repo's route-luna-country-campaign.cjs order):
+// every destination box is cut into cells of at most CELL_KM side, one runner each.
+const CELL_KM=20;
+function readOrder(file){
+ const o=JSON.parse(fs.readFileSync(file,'utf8'));
+ if(o?.kind!=='luna_country_order'||!/^[a-z]{2}-\d{1,5}$/u.test(String(o.id))||!Array.isArray(o.cities)||!o.cities.length)throw Error('Not a Luna country order');
+ for(const c of o.cities)if(!/^[a-z0-9-]{1,40}$/u.test(String(c.key))||!Array.isArray(c.boxes)||!c.boxes.length||!Array.isArray(c.area_words))throw Error('Bad destination in order: '+c.key);
+ return o;
+}
+function orderCells(ord){
+ const out=[];
+ for(const c of ord.cities){let k=0;
+  for(const [s,w,n,e] of c.boxes){
+   const hKm=(n-s)*111.32,wKm=(e-w)*111.32*Math.cos((s+n)/2*Math.PI/180);
+   const rows=Math.max(1,Math.ceil(hKm/CELL_KM)),cols=Math.max(1,Math.ceil(wKm/CELL_KM));
+   for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){k++;
+    const r4=x=>Math.round(x*1e4)/1e4;
+    out.push({part:c.key+'.'+k,city:c,box:[r4(s+(n-s)*i/rows),r4(w+(e-w)*j/cols),r4(s+(n-s)*(i+1)/rows),r4(w+(e-w)*(j+1)/cols)]});}
+  }}
+ return out;
 }
 // flickr: {maxQueries, areaWords} or null (Openverse, registered client from
 // OPENVERSE_CLIENT_ID / OPENVERSE_CLIENT_SECRET when set).
@@ -102,8 +125,11 @@ async function main(argv){
   console.log(JSON.stringify({verdict:r.verdict,places:r.places,criteria:Object.fromEntries(Object.entries(r.criteria_results).map(([k,v])=>[k,{pass:v.pass,value:v.value,detail:v.detail}]))},null,1));
   return r;
  }
+ if(cmd==='order-parts'){const parts=orderCells(readOrder(o._[0])).map(c=>({preset:'order',part:c.part}));console.log(JSON.stringify(parts));return parts;}
+ if(cmd==='order'){const ord=readOrder(o._[0]),cell=orderCells(ord).find(c=>c.part===one(o,'part'));if(!cell)throw Error('Unknown --part '+one(o,'part'));
+  return build([cell.box],ord.id+'-'+cell.city.key,one(o,'out'),Number(one(o,'max-requests',false)||8000),one(o,'vision',false)==='local',flickrOpt(o,cell.city.area_words),cell.city.area_words);}
  if(cmd==='summary'){console.log(JSON.stringify(atlasLib.summary(JSON.parse(fs.readFileSync(one(o,'atlas'),'utf8'))),null,1));return null;}
  throw Error('Usage: build | preset | replay | summary (see header)');
 }
-module.exports={main,parseBoxes,presetBoxes};
+module.exports={main,parseBoxes,presetBoxes,orderCells};
 if(require.main===module)main(process.argv.slice(2)).catch(e=>{console.error(e.stack||e);process.exitCode=1;});

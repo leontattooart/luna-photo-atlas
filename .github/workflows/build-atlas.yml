@@ -10,8 +10,12 @@ on:
       preset:
         description: Area to build
         type: choice
-        options: [all, koh-samui, bodensee, muenchen]
+        options: [all, koh-samui, bodensee, muenchen, order]
         default: all
+      order:
+        description: 'With preset "order": L43 country order file of this repository, e.g. orders/th-100.json'
+        type: string
+        default: ''
       world_geo:
         description: Read Commons file positions from the world tiles (release world-commons-geo) instead of the geosearch
         type: boolean
@@ -31,11 +35,20 @@ jobs:
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - id: m
         env:
           PRESET: ${{ inputs.preset }}
+          ORDER: ${{ inputs.order }}
         run: |
           set -euo pipefail
+          if [ "$PRESET" = order ]; then
+            [[ "$ORDER" =~ ^orders/[a-z]{2}-[0-9]{1,5}\.json$ ]] || { echo "::error::order must be orders/<cc>-<n>.json"; exit 1; }
+            echo "matrix={\"include\":$(node scripts/route-luna-photo-atlas.cjs order-parts "$ORDER")}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           parts=()
           if [ "$PRESET" = all ] || [ "$PRESET" = koh-samui ]; then for k in 1 2 3 4 5; do parts+=("{\"preset\":\"koh-samui\",\"part\":$k}"); done; fi
           if [ "$PRESET" = all ] || [ "$PRESET" = bodensee ]; then for k in 1 2 3 4 5 6; do parts+=("{\"preset\":\"bodensee\",\"part\":$k}"); done; fi
@@ -56,7 +69,7 @@ jobs:
         with:
           node-version: '22'
       - name: Offline tests (simulated sources)
-        run: node scripts/verify-route-luna-photo-atlas.cjs
+        run: node scripts/verify-route-luna-photo-atlas.cjs && node scripts/verify-route-luna-atlas-order.cjs
       - uses: actions/setup-python@v5
         id: py
         with:
@@ -114,6 +127,11 @@ jobs:
           f="$RUNNER_TEMP/atlas/part-${{ matrix.preset }}-${{ matrix.part }}"
           wg=(); [ "${{ inputs.world_geo }}" = true ] && wg=(--world-geo "$RUNNER_TEMP/world-geo")
           [ -n "${WORLD_CATS_DIR:-}" ] && wg+=(--world-cats "$WORLD_CATS_DIR")
+          if [ "${{ matrix.preset }}" = order ]; then
+            f="$RUNNER_TEMP/atlas/part-order-${{ matrix.part }}"
+            node scripts/route-luna-photo-atlas.cjs order "${{ inputs.order }}" --part "${{ matrix.part }}" --out "$f.json" "${wg[@]}" --max-requests 15000 --vision local --vision-cache "$HOME/.cache/route-luna-atlas-vision/order-${{ matrix.part }}.jsonl.gz" --flickr 400 > "$f-summary.txt"
+            cat "$f-summary.txt"; exit 0
+          fi
           node scripts/route-luna-photo-atlas.cjs preset "${{ matrix.preset }}" --part "${{ matrix.part }}" --out "$f.json" "${wg[@]}" --max-requests 15000 --vision local --vision-cache "$HOME/.cache/route-luna-atlas-vision/${{ matrix.preset }}-${{ matrix.part }}.jsonl.gz" --flickr 400 > "$f-summary.txt"
           cat "$f-summary.txt"
       - uses: actions/upload-artifact@v4
@@ -154,6 +172,13 @@ jobs:
             node scripts/route-luna-photo-atlas.cjs merge $parts --out "$A/photo-atlas-$preset-${{ github.run_id }}.json"
             files+=("$A/photo-atlas-$preset-${{ github.run_id }}.json")
           done
+          # L43: all cells of a country order become one country atlas.
+          if [ "${{ inputs.preset }}" = order ]; then
+            id=$(node -e "console.log(require('./${{ inputs.order }}').id)")
+            parts=""; for f in "$A"/part-order-*.json; do [ -f "$f" ] && parts="$parts --atlas $f"; done
+            [ -n "$parts" ] && node scripts/route-luna-photo-atlas.cjs merge $parts --id "$id-photo-atlas" --out "$A/photo-atlas-$id-${{ github.run_id }}.json" && files+=("$A/photo-atlas-$id-${{ github.run_id }}.json")
+            sha256sum "$A"/photo-atlas-*.json >> "$GITHUB_STEP_SUMMARY" || true
+          fi
           [ ${#files[@]} -gt 0 ] || { echo "no atlas built"; exit 1; }
           gh release view "$R" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$R" --repo "$GITHUB_REPOSITORY" --title "Photo atlases" --notes "Regional photo atlases built from free sources (Wikimedia Commons, Wikidata, OpenStreetMap, Openverse). Photo metadata keeps each source's author and licence."
           gh release upload "$R" --repo "$GITHUB_REPOSITORY" --clobber "${files[@]}"
