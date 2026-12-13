@@ -24,10 +24,17 @@ on:
         description: Read Commons category contents from the category tiles (release world-commons-cats) when it exists
         type: boolean
         default: true
+      callback_order:
+        description: 'Luna order id to hand on when this atlas is published (needs the LUNA_ORDER_TOKEN secret)'
+        type: string
+        default: ''
+run-name: ${{ inputs.preset == 'order' && format('Photo atlas {0}', inputs.order) || format('Photo atlas {0}', inputs.preset) }}
 permissions:
   contents: read
+# 2026-12-13: atlases of different countries build in parallel; the same
+# order or preset still builds one at a time.
 concurrency:
-  group: photo-atlas
+  group: photo-atlas-${{ inputs.order || inputs.preset }}
   cancel-in-progress: false
 jobs:
   plan:
@@ -182,3 +189,14 @@ jobs:
           [ ${#files[@]} -gt 0 ] || { echo "no atlas built"; exit 1; }
           gh release view "$R" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$R" --repo "$GITHUB_REPOSITORY" --title "Photo atlases" --notes "Regional photo atlases built from free sources (Wikimedia Commons, Wikidata, OpenStreetMap, Openverse). Photo metadata keeps each source's author and licence."
           gh release upload "$R" --repo "$GITHUB_REPOSITORY" --clobber "${files[@]}"
+      - name: Hand on to the Luna order (only with LUNA_ORDER_TOKEN)
+        if: success() && inputs.callback_order != ''
+        env:
+          GH_TOKEN: ${{ secrets.LUNA_ORDER_TOKEN }}
+          ORDER_ID: ${{ inputs.callback_order }}
+        run: |
+          set -euo pipefail
+          [[ "$ORDER_ID" =~ ^[a-z0-9-]+$ ]] || { echo "bad order id"; exit 1; }
+          if [ -z "${GH_TOKEN:-}" ]; then echo "No LUNA_ORDER_TOKEN: start the order workflow by hand."; exit 0; fi
+          gh api -X POST repos/leontattooart/ROUTE_Guides_Neues_Design/actions/workflows/route-luna-order.yml/dispatches \
+            -f ref=feature/luna-intelligent-research-coordinator -f "inputs[order]=$ORDER_ID"

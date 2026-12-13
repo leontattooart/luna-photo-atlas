@@ -43,7 +43,7 @@ function presetBoxes(name){
 }
 // L43 country order (written by the Luna repo's route-luna-country-campaign.cjs order):
 // every destination box is cut into cells of at most CELL_KM side, one runner each.
-const CELL_KM=20;
+const CELL_KM=12; // 2026-12-13: 20 km cells of dense cities hit the 300-minute job limit (Hong Kong Island)
 function readOrder(file){
  const o=JSON.parse(fs.readFileSync(file,'utf8'));
  if(o?.kind!=='luna_country_order'||!/^[a-z]{2}-\d{1,5}$/u.test(String(o.id))||!Array.isArray(o.cities)||!o.cities.length)throw Error('Not a Luna country order');

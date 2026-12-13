@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 'use strict';
 // Offline check of the L43 country-order build: every destination box is cut
-// into cells of at most 20 km, part names are safe for artifacts and caches.
+// into cells of at most 12 km, part names are safe for artifacts and caches.
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {orderCells}=require('./route-luna-photo-atlas.cjs');
 const order={schema:1,kind:'luna_country_order',id:'th-100',cities:[
  {key:'bangkok',boxes:[[13.55,100.3,13.95,100.7]],area_words:['bangkok','thailand']},
  {key:'ko-tao',boxes:[[10.05,99.79,10.14,99.88]],area_words:['ko tao']}]};
 const cells=orderCells(order);
-assert.equal(cells.filter(c=>c.city.key==='bangkok').length,9,'44 km box -> 3 x 3 cells');
+assert.equal(cells.filter(c=>c.city.key==='bangkok').length,16,'44 km box -> 4 x 4 cells');
 assert.equal(cells.filter(c=>c.city.key==='ko-tao').length,1,'small island: one cell');
 for(const c of cells){
  assert.match(c.part,/^[a-z0-9-]+\.\d+$/u,'no ":" or "/" (artifact names)');
