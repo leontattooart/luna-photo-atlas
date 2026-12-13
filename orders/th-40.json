@@ -1,0 +1,165 @@
+{
+ "schema": 1,
+ "kind": "luna_country_order",
+ "engine": "L43",
+ "territory": false,
+ "id": "th-40",
+ "country_code": "TH",
+ "country_qid": "Q869",
+ "country_name": "Thailand",
+ "target": 40,
+ "method": "order region th-chiang-mai-50 from editorial/route-luna-region-areas.json; quota by agreed weights (18/10/6/6)",
+ "cities": [
+  {
+   "key": "chiang-mai",
+   "name": "Chiang Mai",
+   "qid": null,
+   "name_en": "Chiang Mai",
+   "kind": "settlement",
+   "province": "Chiang Mai",
+   "lat": 18.745,
+   "lon": 98.995,
+   "radius_km": 9.6,
+   "boxes": [
+    [
+     18.65,
+     98.93,
+     18.84,
+     99.06
+    ]
+   ],
+   "area_words": [
+    "chiang mai",
+    "thailand",
+    "old city",
+    "nimman",
+    "wat phra singh",
+    "wat chedi luang",
+    "hang dong",
+    "saraphi"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 18
+  },
+  {
+   "key": "doi-suthep-mae-rim",
+   "name": "Doi Suthep & Mae Rim",
+   "qid": null,
+   "name_en": "Doi Suthep and Mae Rim",
+   "kind": "region",
+   "province": "Chiang Mai",
+   "lat": 18.9,
+   "lon": 98.84,
+   "radius_km": 24,
+   "boxes": [
+    [
+     18.6,
+     98.75,
+     19.2,
+     98.93
+    ],
+    [
+     18.84,
+     98.93,
+     19.2,
+     99.06
+    ]
+   ],
+   "area_words": [
+    "doi suthep & mae rim",
+    "doi suthep and mae rim",
+    "chiang mai",
+    "thailand",
+    "doi suthep",
+    "doi pui",
+    "mae rim",
+    "mae taeng",
+    "mon jam",
+    "samoeng"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 10
+  },
+  {
+   "key": "san-kamphaeng-mae-on",
+   "name": "San Kamphaeng & Mae On",
+   "qid": null,
+   "name_en": "San Kamphaeng and Mae On",
+   "kind": "region",
+   "province": "Chiang Mai",
+   "lat": 18.825,
+   "lon": 99.24,
+   "radius_km": 21.7,
+   "boxes": [
+    [
+     18.65,
+     99.06,
+     19,
+     99.42
+    ]
+   ],
+   "area_words": [
+    "san kamphaeng & mae on",
+    "san kamphaeng and mae on",
+    "chiang mai",
+    "thailand",
+    "san kamphaeng",
+    "mae on",
+    "bo sang",
+    "doi saket",
+    "mae kampong"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 6
+  },
+  {
+   "key": "lamphun",
+   "name": "Lamphun",
+   "qid": null,
+   "name_en": "Lamphun",
+   "kind": "settlement",
+   "province": "Chiang Mai",
+   "lat": 18.55,
+   "lon": 99.025,
+   "radius_km": 13.7,
+   "boxes": [
+    [
+     18.45,
+     98.9,
+     18.65,
+     99.15
+    ]
+   ],
+   "area_words": [
+    "lamphun",
+    "chiang mai",
+    "thailand",
+    "hariphunchai",
+    "pa sang"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 6
+  }
+ ],
+ "alternatives": [],
+ "merged": [],
+ "publication_allowed": false,
+ "region": "th-chiang-mai-50",
+ "app_status": {
+  "code": "TH",
+  "in_app": true,
+  "destinations": [
+   "Bangkok",
+   "Koh Samui",
+   "Chiang Mai"
+  ],
+  "luna_places": 2,
+  "cover": true,
+  "text": true
+ },
+ "luna_order": "chiang-mai-shenzhen-2026-12"
+}
