@@ -197,6 +197,8 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$ORDER_ID" =~ ^[a-z0-9-]+$ ]] || { echo "bad order id"; exit 1; }
+          # A pasted secret can carry a line break or spaces; tokens never do.
+          GH_TOKEN="$(printf %s "${GH_TOKEN:-}" | tr -d '[:space:]')"; export GH_TOKEN
           if [ -z "${GH_TOKEN:-}" ]; then echo "No LUNA_ORDER_TOKEN: start the order workflow by hand."; exit 0; fi
           gh api -X POST repos/leontattooart/ROUTE_Guides_Neues_Design/actions/workflows/route-luna-order.yml/dispatches \
             -f ref=feature/luna-intelligent-research-coordinator -f "inputs[order]=$ORDER_ID"
