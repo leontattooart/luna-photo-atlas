@@ -1,0 +1,67 @@
+{
+ "schema": 1,
+ "kind": "luna_country_order",
+ "engine": "L43",
+ "territory": false,
+ "id": "hk-20",
+ "country_code": "HK",
+ "country_qid": null,
+ "country_name": "Hongkong",
+ "target": 20,
+ "method": "order region hk-island-20 from editorial/route-luna-region-areas.json; quota by agreed weights (20)",
+ "cities": [
+  {
+   "key": "hong-kong-island",
+   "name": "Hong Kong Island",
+   "qid": null,
+   "name_en": "Hong Kong Island",
+   "kind": "island",
+   "province": "Hong Kong Island",
+   "lat": 22.24,
+   "lon": 114.19,
+   "radius_km": 7.1,
+   "boxes": [
+    [
+     22.19,
+     114.12,
+     22.29,
+     114.26
+    ]
+   ],
+   "area_words": [
+    "hong kong island",
+    "hongkong",
+    "hong kong",
+    "central",
+    "sheung wan",
+    "wan chai",
+    "causeway bay",
+    "victoria peak",
+    "stanley",
+    "repulse bay",
+    "aberdeen"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 20
+  }
+ ],
+ "alternatives": [],
+ "merged": [],
+ "publication_allowed": false,
+ "region": "hk-island-20",
+ "app_status": {
+  "code": "HK",
+  "in_app": true,
+  "destinations": [
+   "Kowloon",
+   "New Territories",
+   "Lantau",
+   "Lamma & Cheung Chau"
+  ],
+  "luna_places": 55,
+  "cover": true,
+  "text": true
+ },
+ "luna_order": "hk-island-2026-12"
+}
