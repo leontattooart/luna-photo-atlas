@@ -1,0 +1,193 @@
+{
+ "schema": 1,
+ "kind": "luna_country_order",
+ "engine": "L43",
+ "territory": false,
+ "id": "cn-50",
+ "country_code": "CN",
+ "country_qid": "Q148",
+ "country_name": "China",
+ "target": 50,
+ "method": "order region cn-shenzhen-50 from editorial/route-luna-region-areas.json; quota by agreed weights (20/6/8/8/8)",
+ "cities": [
+  {
+   "key": "shenzhen",
+   "name": "Shenzhen",
+   "qid": null,
+   "name_en": "Shenzhen",
+   "kind": "settlement",
+   "province": "Guangdong",
+   "lat": 22.57,
+   "lon": 114.06,
+   "radius_km": 11.2,
+   "boxes": [
+    [
+     22.52,
+     113.96,
+     22.62,
+     114.16
+    ],
+    [
+     22.47,
+     113.85,
+     22.6,
+     113.96
+    ]
+   ],
+   "area_words": [
+    "shenzhen",
+    "guangdong",
+    "china",
+    "futian",
+    "luohu",
+    "nanshan",
+    "shekou"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 20
+  },
+  {
+   "key": "bao-an",
+   "name": "Bao'an",
+   "qid": null,
+   "name_en": "Bao'an",
+   "kind": "region",
+   "province": "Guangdong",
+   "lat": 22.7,
+   "lon": 113.855,
+   "radius_km": 12.4,
+   "boxes": [
+    [
+     22.6,
+     113.75,
+     22.8,
+     113.96
+    ]
+   ],
+   "area_words": [
+    "bao'an",
+    "guangdong",
+    "china",
+    "baoan",
+    "shenzhen"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 6
+  },
+  {
+   "key": "longgang-yantian",
+   "name": "Longgang & Yantian",
+   "qid": null,
+   "name_en": "Longgang and Yantian",
+   "kind": "region",
+   "province": "Guangdong",
+   "lat": 22.71,
+   "lon": 114.155,
+   "radius_km": 17.3,
+   "boxes": [
+    [
+     22.62,
+     113.96,
+     22.8,
+     114.35
+    ],
+    [
+     22.555,
+     114.16,
+     22.62,
+     114.35
+    ]
+   ],
+   "area_words": [
+    "longgang & yantian",
+    "longgang and yantian",
+    "guangdong",
+    "china",
+    "longgang",
+    "longhua",
+    "yantian",
+    "dameisha",
+    "shenzhen"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 8
+  },
+  {
+   "key": "dapeng-halbinsel",
+   "name": "Dapeng-Halbinsel",
+   "qid": null,
+   "name_en": "Dapeng Peninsula",
+   "kind": "region",
+   "province": "Guangdong",
+   "lat": 22.565,
+   "lon": 114.485,
+   "radius_km": 15,
+   "boxes": [
+    [
+     22.45,
+     114.35,
+     22.68,
+     114.62
+    ]
+   ],
+   "area_words": [
+    "dapeng-halbinsel",
+    "dapeng peninsula",
+    "guangdong",
+    "china",
+    "dapeng",
+    "nan'ao",
+    "xichong",
+    "jiaochangwei",
+    "shenzhen"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 8
+  },
+  {
+   "key": "dongguan",
+   "name": "Dongguan",
+   "qid": null,
+   "name_en": "Dongguan",
+   "kind": "settlement",
+   "province": "Guangdong",
+   "lat": 22.95,
+   "lon": 113.9,
+   "radius_km": 20.9,
+   "boxes": [
+    [
+     22.8,
+     113.7,
+     23.1,
+     114.1
+    ]
+   ],
+   "area_words": [
+    "dongguan",
+    "guangdong",
+    "china",
+    "humen"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 8
+  }
+ ],
+ "alternatives": [],
+ "merged": [],
+ "publication_allowed": false,
+ "region": "cn-shenzhen-50",
+ "app_status": {
+  "code": "CN",
+  "in_app": false,
+  "destinations": [],
+  "luna_places": 0,
+  "cover": false,
+  "text": false
+ },
+ "luna_order": "chiang-mai-shenzhen-2026-12"
+}
