@@ -58,10 +58,18 @@ function recordsFrom(raw,place,{stub,areaWords=[],retrievedAt}={}){
  return out;
 }
 // Patient Openverse client: registered token when the GitHub secrets are
-// present, serial requests, Retry-After honoured.
-function makeGetter({getImpl=url=>broad.getOpenverse(url),sleep=ms=>new Promise(r=>setTimeout(r,ms)),gapMs=1100,maxAttempts=5,log=()=>{}}={}){
- const stats={requests:0,retries:0,errors:0};
+// present, serial requests, Retry-After honoured. A total wait budget per
+// build window (default 10 min) keeps a rate-limited Openverse from holding a
+// window for hours (GE order 2026-12-19: 26 parallel windows got 429 and
+// waited in 5-minute steps until the job time limit). Once the budget is
+// spent, or a backoff lies beyond it, the client throws OPENVERSE_WAIT_BUDGET
+// and the atlas goes on without further Flickr searches.
+const DEFAULT_WAIT_BUDGET_MS=(()=>{const m=Number(process.env.ROUTE_ATLAS_OPENVERSE_WAIT_MIN);return (Number.isFinite(m)&&m>=0?m:10)*60000;})();
+function makeGetter({getImpl=url=>broad.getOpenverse(url),sleep=ms=>new Promise(r=>setTimeout(r,ms)),gapMs=1100,maxAttempts=5,waitBudgetMs=DEFAULT_WAIT_BUDGET_MS,now=()=>Date.now(),log=()=>{}}={}){
+ const stats={requests:0,retries:0,errors:0,waited_ms:0};
+ const budgetError=why=>Object.assign(Error('Openverse wait budget exhausted ('+why+')'),{code:'OPENVERSE_WAIT_BUDGET'});
  return {stats,get:async url=>{
+  if(stats.waited_ms>=waitBudgetMs&&stats.retries)throw budgetError('spent');
   for(let attempt=0;;attempt++){
    await sleep(gapMs);stats.requests++;
    try{return await getImpl(url);}catch(e){
@@ -69,8 +77,10 @@ function makeGetter({getImpl=url=>broad.getOpenverse(url),sleep=ms=>new Promise(
     const transient=[429,500,502,503,504].includes(e.http_status)||e.code==='FREE_IMAGE_PROVIDER_BACKOFF'||/timeout|aborted|ECONN|fetch failed/iu.test(String(e.message));
     if(!transient||attempt>=maxAttempts-1){stats.errors++;throw e;}
     stats.retries++;
-    const wait=Math.min(5*60000,Math.max(retryAt?retryAt-Date.now():0,15000*2**attempt));
+    const wait=Math.min(5*60000,Math.max(retryAt?retryAt-now():0,15000*2**attempt));
+    if(stats.waited_ms+wait>waitBudgetMs){stats.errors++;log('   Openverse: wait budget of '+Math.round(waitBudgetMs/60000)+' min spent, no further Flickr searches');throw budgetError('next wait '+Math.round(wait/1000)+'s');}
     log('   Openverse wait '+Math.round(wait/1000)+'s ('+String(e.message).slice(0,60)+')');
+    stats.waited_ms+=wait;
     await sleep(wait);
    }
   }
@@ -91,7 +101,7 @@ async function apply(places,photos,{get,maxQueries=400,areaWords=[],stubOf,terms
   for(const term of (terms.length?terms:[p.label]).slice(0,3)){
    let raw;
    try{raw=await get(searchUrl(term,{pageSize}));summary.queried++;}
-   catch(e){summary.failed++;if(summary.failed>=25&&summary.failed>summary.queried){log('   Openverse: too many failures, stopping');giveUp=true;break;}continue;}
+   catch(e){summary.failed++;if(e.code==='OPENVERSE_WAIT_BUDGET'){summary.stopped='wait_budget';giveUp=true;break;}if(summary.failed>=25&&summary.failed>summary.queried){log('   Openverse: too many failures, stopping');giveUp=true;break;}continue;}
    found=recordsFrom(raw,p,{stub:stubOf(p),areaWords,retrievedAt});
    if(found.length)break;
   }
@@ -107,4 +117,4 @@ async function apply(places,photos,{get,maxQueries=400,areaWords=[],stubOf,terms
  }
  return {...summary,planned:todo.length};
 }
-module.exports={LINK,MAX_PER_PLACE,searchUrl,namesArea,plan,recordsFrom,makeGetter,apply};
+module.exports={DEFAULT_WAIT_BUDGET_MS,LINK,MAX_PER_PLACE,searchUrl,namesArea,plan,recordsFrom,makeGetter,apply};

@@ -362,6 +362,21 @@ const fake=async url=>{
   const pl=[{atlas_place_id:'osm:way/1',label:'Haad Chaweng Noi',labels:{},aliases:[],kind:'nature',tier:'none',links:[]}];
   await F.apply(pl,{},{get:async u=>{qs.push(new URL(u).searchParams.get('q'));return {results:[]};},stubOf:p=>({name:p.label,aliases:[]}),termsOf:p=>atlasLib.searchTerms(p)});
   assert.deepEqual(qs,['Chaweng Noi Beach','Haad Chaweng Noi']);
+  // Openverse wait budget: a rate-limited Openverse ends the Flickr step after
+  // the budget instead of holding the window for hours (GE 2026-12-19).
+  {
+   let calls=0;const slept=[];
+   const g=F.makeGetter({getImpl:async()=>{calls++;throw Object.assign(Error('Openverse HTTP 429'),{http_status:429});},sleep:async ms=>{slept.push(ms);},gapMs:0,waitBudgetMs:60000});
+   const many=Array.from({length:30},(_,i)=>({atlas_place_id:'osm:node/'+i,label:'Place number '+i,labels:{},aliases:[],kind:'nature',tier:'none',links:[]}));
+   const sum=await F.apply(many,{},{get:g.get,stubOf:p=>({name:p.label,aliases:[]})});
+   assert.equal(sum.stopped,'wait_budget','budget ends the Flickr step');
+   assert.ok(g.stats.waited_ms<=60000,'never waits past the budget');
+   assert.ok(calls<=4,'a handful of requests, not 30 places x 5 attempts');
+   const far=F.makeGetter({getImpl:async()=>{throw Object.assign(Error('backoff'),{code:'FREE_IMAGE_PROVIDER_BACKOFF',free_image_retry_at:Date.now()+3600000});},sleep:async()=>{},gapMs:0,waitBudgetMs:120000});
+   await assert.rejects(far.get('https://api.openverse.org/v1/images/?q=x'),e=>e.code==='OPENVERSE_WAIT_BUDGET');
+   assert.equal(far.stats.waited_ms,0,'a backoff beyond the budget is not waited for');
+   assert.equal(F.DEFAULT_WAIT_BUDGET_MS,600000);
+  }
  }
  // World tiles (release world-commons-geo) replace the Commons file geosearch:
  // same places and photo counts, no file geosearch; a missing tile falls back.

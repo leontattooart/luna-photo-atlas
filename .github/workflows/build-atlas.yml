@@ -91,8 +91,9 @@ jobs:
         if: steps.runtime.outputs.cache-hit != 'true'
         run: bash scripts/route-luna-install-local-vision.sh
       # Model results of earlier builds of this window: unchanged photos skip
-      # download and model on the next run.
-      - uses: actions/cache@v4
+      # download and model on the next run. Restore and save are separate so
+      # the results are kept even when the window fails or times out.
+      - uses: actions/cache/restore@v4
         with:
           path: ~/.cache/route-luna-atlas-vision
           key: atlas-vision-${{ matrix.preset }}-${{ matrix.part }}-${{ github.run_id }}
@@ -128,6 +129,8 @@ jobs:
           OPENVERSE_CLIENT_SECRET: ${{ secrets.OPENVERSE_CLIENT_SECRET }}
           HF_HUB_OFFLINE: '1'
           TRANSFORMERS_OFFLINE: '1'
+          # Total Openverse wait per window (rate limits): then no more Flickr.
+          ROUTE_ATLAS_OPENVERSE_WAIT_MIN: '10'
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/atlas" "$HOME/.cache/route-luna-atlas-vision"
@@ -141,6 +144,11 @@ jobs:
           fi
           node scripts/route-luna-photo-atlas.cjs preset "${{ matrix.preset }}" --part "${{ matrix.part }}" --out "$f.json" "${wg[@]}" --max-requests 15000 --vision local --vision-cache "$HOME/.cache/route-luna-atlas-vision/${{ matrix.preset }}-${{ matrix.part }}.jsonl.gz" --flickr 400 > "$f-summary.txt"
           cat "$f-summary.txt"
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: ~/.cache/route-luna-atlas-vision
+          key: atlas-vision-${{ matrix.preset }}-${{ matrix.part }}-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
