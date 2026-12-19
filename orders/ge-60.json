@@ -1,0 +1,257 @@
+{
+ "schema": 1,
+ "kind": "luna_country_order",
+ "engine": "L43",
+ "territory": false,
+ "id": "ge-60",
+ "country_code": "GE",
+ "country_qid": "Q230",
+ "country_name": "Georgien",
+ "target": 60,
+ "method": "order region ge-tbilisi-borjomi-60 from editorial/route-luna-region-areas.json; quota by agreed weights (28/7/5/8/7/5)",
+ "cities": [
+  {
+   "key": "tbilisi",
+   "name": "Tbilisi",
+   "qid": null,
+   "name_en": "Tbilisi",
+   "kind": "settlement",
+   "province": "Tbilisi and Borjomi",
+   "lat": 41.725,
+   "lon": 44.83,
+   "radius_km": 13.6,
+   "boxes": [
+    [
+     41.62,
+     44.68,
+     41.83,
+     44.98
+    ]
+   ],
+   "area_words": [
+    "tbilisi",
+    "tbilisi and borjomi",
+    "georgien",
+    "georgia",
+    "old tbilisi",
+    "narikala",
+    "abanotubani",
+    "sololaki",
+    "mtatsminda",
+    "rustaveli",
+    "metekhi",
+    "sameba",
+    "vake",
+    "dry bridge",
+    "bridge of peace"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 28
+  },
+  {
+   "key": "mtskheta",
+   "name": "Mtskheta",
+   "qid": null,
+   "name_en": "Mtskheta",
+   "kind": "settlement",
+   "province": "Tbilisi and Borjomi",
+   "lat": 41.87,
+   "lon": 44.675,
+   "radius_km": 9.8,
+   "boxes": [
+    [
+     41.82,
+     44.55,
+     41.92,
+     44.8
+    ],
+    [
+     42.12,
+     44.65,
+     42.2,
+     44.75
+    ]
+   ],
+   "area_words": [
+    "mtskheta",
+    "tbilisi and borjomi",
+    "georgien",
+    "georgia",
+    "jvari",
+    "svetitskhoveli",
+    "samtavro",
+    "shio-mgvime",
+    "zedazeni",
+    "ananuri",
+    "zhinvali"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 7
+  },
+  {
+   "key": "gori-uplistsikhe",
+   "name": "Gori & Uplistsikhe",
+   "qid": null,
+   "name_en": "Gori and Uplistsikhe",
+   "kind": "region",
+   "province": "Tbilisi and Borjomi",
+   "lat": 41.975,
+   "lon": 44.15,
+   "radius_km": 7.3,
+   "boxes": [
+    [
+     41.93,
+     44.05,
+     42.02,
+     44.25
+    ]
+   ],
+   "area_words": [
+    "gori & uplistsikhe",
+    "gori and uplistsikhe",
+    "tbilisi and borjomi",
+    "georgien",
+    "georgia",
+    "gori",
+    "uplistsikhe",
+    "gori fortress",
+    "ateni sioni"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 5
+  },
+  {
+   "key": "borjomi",
+   "name": "Borjomi",
+   "qid": null,
+   "name_en": "Borjomi",
+   "kind": "settlement",
+   "province": "Tbilisi and Borjomi",
+   "lat": 41.845,
+   "lon": 43.37,
+   "radius_km": 5.4,
+   "boxes": [
+    [
+     41.81,
+     43.3,
+     41.88,
+     43.44
+    ]
+   ],
+   "area_words": [
+    "borjomi",
+    "tbilisi and borjomi",
+    "georgien",
+    "georgia",
+    "likani",
+    "borjomi central park",
+    "mineral water park",
+    "romanov palace",
+    "firuza"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 8
+  },
+  {
+   "key": "borjomi-national-park-bakuriani",
+   "name": "Borjomi National Park & Bakuriani",
+   "qid": null,
+   "name_en": "Borjomi National Park and Bakuriani",
+   "kind": "region",
+   "province": "Tbilisi and Borjomi",
+   "lat": 41.85,
+   "lon": 43.2,
+   "radius_km": 15.5,
+   "boxes": [
+    [
+     41.7,
+     43.1,
+     42,
+     43.3
+    ],
+    [
+     41.7,
+     43.44,
+     41.82,
+     43.62
+    ]
+   ],
+   "area_words": [
+    "borjomi national park & bakuriani",
+    "borjomi national park and bakuriani",
+    "tbilisi and borjomi",
+    "georgien",
+    "georgia",
+    "borjomi-kharagauli",
+    "national park",
+    "green monastery",
+    "chitakhevi",
+    "bakuriani",
+    "tsaghveri",
+    "timotesubani",
+    "borjomi"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 7
+  },
+  {
+   "key": "akhaltsikhe-vardzia",
+   "name": "Akhaltsikhe & Vardzia",
+   "qid": null,
+   "name_en": "Akhaltsikhe and Vardzia",
+   "kind": "region",
+   "province": "Tbilisi and Borjomi",
+   "lat": 41.64,
+   "lon": 42.98,
+   "radius_km": 7.4,
+   "boxes": [
+    [
+     41.6,
+     42.9,
+     41.68,
+     43.06
+    ],
+    [
+     41.35,
+     43.24,
+     41.42,
+     43.32
+    ]
+   ],
+   "area_words": [
+    "akhaltsikhe & vardzia",
+    "akhaltsikhe and vardzia",
+    "tbilisi and borjomi",
+    "georgien",
+    "georgia",
+    "akhaltsikhe",
+    "rabati",
+    "sapara",
+    "vardzia",
+    "khertvisi",
+    "samtskhe"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 5
+  }
+ ],
+ "alternatives": [],
+ "merged": [],
+ "publication_allowed": false,
+ "region": "ge-tbilisi-borjomi-60",
+ "app_status": {
+  "code": "GE",
+  "in_app": false,
+  "destinations": [],
+  "luna_places": 0,
+  "cover": false,
+  "text": false
+ },
+ "luna_order": "ge-tbilisi-borjomi-2026-12"
+}
