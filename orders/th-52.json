@@ -1,0 +1,129 @@
+{
+ "schema": 1,
+ "kind": "luna_country_order",
+ "engine": "L43",
+ "territory": false,
+ "id": "th-52",
+ "country_code": "TH",
+ "country_qid": "Q869",
+ "country_name": "Thailand",
+ "target": 52,
+ "method": "order region th-krabi-koh-lipe-52 from editorial/route-luna-region-areas.json; quota by agreed weights (40/12)",
+ "cities": [
+  {
+   "key": "krabi",
+   "name": "Krabi",
+   "qid": null,
+   "name_en": "Krabi",
+   "kind": "region",
+   "province": "Krabi",
+   "lat": 8.2,
+   "lon": 98.875,
+   "radius_km": 27.3,
+   "boxes": [
+    [
+     7.95,
+     98.7,
+     8.45,
+     99.05
+    ],
+    [
+     7.85,
+     99.2,
+     7.98,
+     99.32
+    ]
+   ],
+   "area_words": [
+    "krabi",
+    "krabi and koh lipe",
+    "thailand",
+    "ao nang",
+    "railay",
+    "phra nang",
+    "tonsai",
+    "klong muang",
+    "tubkaek",
+    "nopparat thara",
+    "tiger cave",
+    "wat tham suea",
+    "khao khanap nam",
+    "shell cemetery",
+    "poda",
+    "chicken island",
+    "tup island",
+    "than bok khorani",
+    "ao luek",
+    "phanom bencha",
+    "huai to",
+    "tha pom",
+    "emerald pool",
+    "sa morakot",
+    "hot spring",
+    "khlong thom"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 40
+  },
+  {
+   "key": "koh-lipe",
+   "name": "Koh Lipe",
+   "qid": null,
+   "name_en": "Koh Lipe",
+   "kind": "region",
+   "province": "Satun",
+   "lat": 6.515,
+   "lon": 99.25,
+   "radius_km": 9,
+   "boxes": [
+    [
+     6.45,
+     99.17,
+     6.58,
+     99.33
+    ]
+   ],
+   "area_words": [
+    "koh lipe",
+    "satun",
+    "krabi and koh lipe",
+    "thailand",
+    "ko lipe",
+    "lipe",
+    "adang",
+    "rawi",
+    "hin ngam",
+    "tarutao",
+    "pattaya beach",
+    "sunrise beach",
+    "sunset beach",
+    "chado cliff",
+    "walking street"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 12
+  }
+ ],
+ "alternatives": [],
+ "merged": [],
+ "publication_allowed": false,
+ "region": "th-krabi-koh-lipe-52",
+ "app_status": {
+  "code": "TH",
+  "in_app": true,
+  "destinations": [
+   "Bangkok",
+   "Koh Samui",
+   "Chiang Mai",
+   "Doi Suthep & Mae Rim",
+   "San Kamphaeng & Mae On",
+   "Lamphun"
+  ],
+  "luna_places": 14,
+  "cover": true,
+  "text": true
+ },
+ "luna_order": "th-krabi-koh-lipe-2026-12"
+}
