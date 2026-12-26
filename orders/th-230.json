@@ -1,0 +1,799 @@
+{
+ "schema": 1,
+ "kind": "luna_country_order",
+ "engine": "L43",
+ "territory": false,
+ "id": "th-230",
+ "country_code": "TH",
+ "country_qid": "Q869",
+ "country_name": "Thailand",
+ "target": 230,
+ "method": "order region th-thailand-22 from editorial/route-luna-region-areas.json; quota by agreed weights (30/30/20/15/15/12/6/3/8/10/10/6/6/8/8/6/5/6/4/5/5/4/4/4)",
+ "cities": [
+  {
+   "key": "bangkok",
+   "name": "Bangkok",
+   "qid": null,
+   "name_en": "Bangkok",
+   "kind": "region",
+   "province": "Bangkok",
+   "lat": 13.75,
+   "lon": 100.52,
+   "radius_km": 16.9,
+   "boxes": [
+    [
+     13.6153,
+     100.3813,
+     13.8847,
+     100.6587
+    ]
+   ],
+   "area_words": [
+    "bangkok",
+    "thailand",
+    "krung thep",
+    "rattanakosin",
+    "sukhumvit",
+    "silom",
+    "chinatown",
+    "yaowarat",
+    "khao san"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 30
+  },
+  {
+   "key": "phuket",
+   "name": "Phuket",
+   "qid": null,
+   "name_en": "Phuket",
+   "kind": "region",
+   "province": "Phuket",
+   "lat": 7.975,
+   "lon": 98.35,
+   "radius_km": 18.8,
+   "boxes": [
+    [
+     7.75,
+     98.25,
+     8.2,
+     98.45
+    ]
+   ],
+   "area_words": [
+    "phuket",
+    "thailand",
+    "patong",
+    "kata",
+    "karon",
+    "rawai",
+    "old town",
+    "promthep",
+    "big buddha",
+    "chalong"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 30
+  },
+  {
+   "key": "pattaya",
+   "name": "Pattaya",
+   "qid": null,
+   "name_en": "Pattaya",
+   "kind": "region",
+   "province": "Chonburi",
+   "lat": 12.93,
+   "lon": 100.88,
+   "radius_km": 13.5,
+   "boxes": [
+    [
+     12.8222,
+     100.7694,
+     13.0378,
+     100.9906
+    ]
+   ],
+   "area_words": [
+    "pattaya",
+    "chonburi",
+    "thailand",
+    "jomtien",
+    "naklua",
+    "sanctuary of truth",
+    "ko lan",
+    "koh larn"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 20
+  },
+  {
+   "key": "koh-samui",
+   "name": "Koh Samui",
+   "qid": null,
+   "name_en": "Koh Samui",
+   "kind": "region",
+   "province": "Surat Thani",
+   "lat": 9.5,
+   "lon": 100,
+   "radius_km": 12.5,
+   "boxes": [
+    [
+     9.4,
+     99.9,
+     9.6,
+     100.1
+    ]
+   ],
+   "area_words": [
+    "koh samui",
+    "surat thani",
+    "thailand",
+    "ko samui",
+    "samui",
+    "chaweng",
+    "lamai",
+    "bophut",
+    "fisherman"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 15
+  },
+  {
+   "key": "krabi",
+   "name": "Krabi",
+   "qid": null,
+   "name_en": "Krabi",
+   "kind": "region",
+   "province": "Krabi",
+   "lat": 8.2,
+   "lon": 98.875,
+   "radius_km": 27.3,
+   "boxes": [
+    [
+     7.95,
+     98.7,
+     8.45,
+     99.05
+    ],
+    [
+     7.85,
+     99.2,
+     7.98,
+     99.32
+    ]
+   ],
+   "area_words": [
+    "krabi",
+    "thailand",
+    "ao nang",
+    "railay",
+    "tiger cave",
+    "emerald pool"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 15
+  },
+  {
+   "key": "chiang-mai",
+   "name": "Chiang Mai",
+   "qid": null,
+   "name_en": "Chiang Mai",
+   "kind": "region",
+   "province": "Chiang Mai",
+   "lat": 18.745,
+   "lon": 98.995,
+   "radius_km": 9.6,
+   "boxes": [
+    [
+     18.65,
+     98.93,
+     18.84,
+     99.06
+    ]
+   ],
+   "area_words": [
+    "chiang mai",
+    "thailand",
+    "old city",
+    "nimman"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 12
+  },
+  {
+   "key": "doi-suthep-mae-rim",
+   "name": "Doi Suthep & Mae Rim",
+   "qid": null,
+   "name_en": "Doi Suthep and Mae Rim",
+   "kind": "region",
+   "province": "Chiang Mai",
+   "lat": 18.9,
+   "lon": 98.84,
+   "radius_km": 24,
+   "boxes": [
+    [
+     18.6,
+     98.75,
+     19.2,
+     98.93
+    ],
+    [
+     18.84,
+     98.93,
+     19.2,
+     99.06
+    ]
+   ],
+   "area_words": [
+    "doi suthep & mae rim",
+    "doi suthep and mae rim",
+    "chiang mai",
+    "thailand",
+    "doi suthep",
+    "mae rim",
+    "doi pui"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 6
+  },
+  {
+   "key": "san-kamphaeng-mae-on",
+   "name": "San Kamphaeng & Mae On",
+   "qid": null,
+   "name_en": "San Kamphaeng and Mae On",
+   "kind": "region",
+   "province": "Chiang Mai",
+   "lat": 18.825,
+   "lon": 99.24,
+   "radius_km": 21.7,
+   "boxes": [
+    [
+     18.65,
+     99.06,
+     19,
+     99.42
+    ]
+   ],
+   "area_words": [
+    "san kamphaeng & mae on",
+    "san kamphaeng and mae on",
+    "chiang mai",
+    "thailand",
+    "san kamphaeng",
+    "mae on",
+    "bo sang"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 3
+  },
+  {
+   "key": "phi-phi",
+   "name": "Phi Phi",
+   "qid": null,
+   "name_en": "Phi Phi",
+   "kind": "region",
+   "province": "Krabi",
+   "lat": 7.735,
+   "lon": 98.765,
+   "radius_km": 6.8,
+   "boxes": [
+    [
+     7.65,
+     98.73,
+     7.82,
+     98.8
+    ]
+   ],
+   "area_words": [
+    "phi phi",
+    "krabi",
+    "thailand",
+    "ko phi phi",
+    "maya bay",
+    "phi phi don",
+    "phi phi leh"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 8
+  },
+  {
+   "key": "ayutthaya",
+   "name": "Ayutthaya",
+   "qid": null,
+   "name_en": "Ayutthaya",
+   "kind": "region",
+   "province": "Phra Nakhon Si Ayutthaya",
+   "lat": 14.355,
+   "lon": 100.57,
+   "radius_km": 9,
+   "boxes": [
+    [
+     14.2831,
+     100.4958,
+     14.4269,
+     100.6442
+    ]
+   ],
+   "area_words": [
+    "ayutthaya",
+    "phra nakhon si ayutthaya",
+    "thailand",
+    "bang pa-in"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 10
+  },
+  {
+   "key": "khao-lak-phang-nga",
+   "name": "Khao Lak & Phang Nga",
+   "qid": null,
+   "name_en": "Khao Lak and Phang Nga",
+   "kind": "region",
+   "province": "Phang Nga",
+   "lat": 8.65,
+   "lon": 98.26,
+   "radius_km": 20.3,
+   "boxes": [
+    [
+     8.55,
+     98.2,
+     8.75,
+     98.32
+    ],
+    [
+     8.15,
+     98.4,
+     8.45,
+     98.62
+    ],
+    [
+     8.5,
+     97.6,
+     8.7,
+     97.68
+    ]
+   ],
+   "area_words": [
+    "khao lak & phang nga",
+    "khao lak and phang nga",
+    "phang nga",
+    "thailand",
+    "khao lak",
+    "phangnga",
+    "james bond island",
+    "similan",
+    "ko panyi"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 10
+  },
+  {
+   "key": "ko-tao",
+   "name": "Ko Tao",
+   "qid": null,
+   "name_en": "Ko Tao",
+   "kind": "region",
+   "province": "Surat Thani",
+   "lat": 10.09,
+   "lon": 99.835,
+   "radius_km": 4.7,
+   "boxes": [
+    [
+     10.05,
+     99.8,
+     10.13,
+     99.87
+    ]
+   ],
+   "area_words": [
+    "ko tao",
+    "surat thani",
+    "thailand",
+    "koh tao",
+    "sairee",
+    "nang yuan"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 6
+  },
+  {
+   "key": "koh-phangan",
+   "name": "Koh Phangan",
+   "qid": null,
+   "name_en": "Koh Phangan",
+   "kind": "region",
+   "province": "Surat Thani",
+   "lat": 9.74,
+   "lon": 100.025,
+   "radius_km": 9.7,
+   "boxes": [
+    [
+     9.66,
+     99.95,
+     9.82,
+     100.1
+    ]
+   ],
+   "area_words": [
+    "koh phangan",
+    "surat thani",
+    "thailand",
+    "ko pha-ngan",
+    "phangan",
+    "haad rin",
+    "thong sala"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 6
+  },
+  {
+   "key": "chiang-rai",
+   "name": "Chiang Rai",
+   "qid": null,
+   "name_en": "Chiang Rai",
+   "kind": "region",
+   "province": "Chiang Rai",
+   "lat": 19.88,
+   "lon": 99.81,
+   "radius_km": 16.9,
+   "boxes": [
+    [
+     19.7453,
+     99.6667,
+     20.0147,
+     99.9533
+    ]
+   ],
+   "area_words": [
+    "chiang rai",
+    "thailand",
+    "white temple",
+    "wat rong khun",
+    "blue temple",
+    "black house"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 8
+  },
+  {
+   "key": "kanchanaburi",
+   "name": "Kanchanaburi",
+   "qid": null,
+   "name_en": "Kanchanaburi",
+   "kind": "region",
+   "province": "Kanchanaburi",
+   "lat": 14.02,
+   "lon": 99.53,
+   "radius_km": 15.9,
+   "boxes": [
+    [
+     13.9122,
+     99.4189,
+     14.1278,
+     99.6411
+    ],
+    [
+     14.3,
+     99.08,
+     14.45,
+     99.2
+    ]
+   ],
+   "area_words": [
+    "kanchanaburi",
+    "thailand",
+    "river kwai",
+    "death railway",
+    "erawan"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 8
+  },
+  {
+   "key": "ko-chang",
+   "name": "Ko Chang",
+   "qid": null,
+   "name_en": "Ko Chang",
+   "kind": "region",
+   "province": "Trat",
+   "lat": 12.075,
+   "lon": 102.34,
+   "radius_km": 13.2,
+   "boxes": [
+    [
+     11.95,
+     102.25,
+     12.2,
+     102.43
+    ]
+   ],
+   "area_words": [
+    "ko chang",
+    "trat",
+    "thailand",
+    "koh chang",
+    "white sand beach",
+    "lonely beach"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 6
+  },
+  {
+   "key": "sukhothai",
+   "name": "Sukhothai",
+   "qid": null,
+   "name_en": "Sukhothai",
+   "kind": "region",
+   "province": "Sukhothai",
+   "lat": 17.025,
+   "lon": 99.765,
+   "radius_km": 11.4,
+   "boxes": [
+    [
+     16.95,
+     99.65,
+     17.1,
+     99.88
+    ]
+   ],
+   "area_words": [
+    "sukhothai",
+    "thailand",
+    "historical park",
+    "old sukhothai"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 5
+  },
+  {
+   "key": "hua-hin",
+   "name": "Hua Hin",
+   "qid": null,
+   "name_en": "Hua Hin",
+   "kind": "region",
+   "province": "Prachuap Khiri Khan",
+   "lat": 12.57,
+   "lon": 99.95,
+   "radius_km": 13.5,
+   "boxes": [
+    [
+     12.4622,
+     99.8396,
+     12.6778,
+     100.0604
+    ]
+   ],
+   "area_words": [
+    "hua hin",
+    "prachuap khiri khan",
+    "thailand",
+    "khao takiab",
+    "cha-am"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 6
+  },
+  {
+   "key": "khao-sok",
+   "name": "Khao Sok",
+   "qid": null,
+   "name_en": "Khao Sok",
+   "kind": "region",
+   "province": "Surat Thani",
+   "lat": 8.95,
+   "lon": 98.65,
+   "radius_km": 17.7,
+   "boxes": [
+    [
+     8.85,
+     98.45,
+     9.05,
+     98.85
+    ]
+   ],
+   "area_words": [
+    "khao sok",
+    "surat thani",
+    "thailand",
+    "cheow lan",
+    "ratchaprapha"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 4
+  },
+  {
+   "key": "ko-lanta",
+   "name": "Ko Lanta",
+   "qid": null,
+   "name_en": "Ko Lanta",
+   "kind": "region",
+   "province": "Krabi",
+   "lat": 7.565,
+   "lon": 99.06,
+   "radius_km": 10.4,
+   "boxes": [
+    [
+     7.45,
+     99,
+     7.68,
+     99.12
+    ]
+   ],
+   "area_words": [
+    "ko lanta",
+    "krabi",
+    "thailand",
+    "koh lanta",
+    "lanta",
+    "saladan"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 5
+  },
+  {
+   "key": "pai-mae-hong-son",
+   "name": "Pai & Mae Hong Son",
+   "qid": null,
+   "name_en": "Pai and Mae Hong Son",
+   "kind": "region",
+   "province": "Mae Hong Son",
+   "lat": 19.36,
+   "lon": 98.44,
+   "radius_km": 9.9,
+   "boxes": [
+    [
+     19.3,
+     98.38,
+     19.42,
+     98.5
+    ],
+    [
+     19.25,
+     97.9,
+     19.35,
+     98.02
+    ]
+   ],
+   "area_words": [
+    "pai & mae hong son",
+    "pai and mae hong son",
+    "mae hong son",
+    "thailand",
+    "pai",
+    "pai canyon"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 5
+  },
+  {
+   "key": "ko-samet",
+   "name": "Ko Samet",
+   "qid": null,
+   "name_en": "Ko Samet",
+   "kind": "region",
+   "province": "Rayong",
+   "lat": 12.565,
+   "lon": 101.45,
+   "radius_km": 3.3,
+   "boxes": [
+    [
+     12.53,
+     101.43,
+     12.6,
+     101.47
+    ]
+   ],
+   "area_words": [
+    "ko samet",
+    "rayong",
+    "thailand",
+    "koh samet",
+    "sai kaew"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 4
+  },
+  {
+   "key": "khao-yai",
+   "name": "Khao Yai",
+   "qid": null,
+   "name_en": "Khao Yai",
+   "kind": "region",
+   "province": "Nakhon Ratchasima",
+   "lat": 14.425,
+   "lon": 101.45,
+   "radius_km": 16.9,
+   "boxes": [
+    [
+     14.3,
+     101.3,
+     14.55,
+     101.6
+    ]
+   ],
+   "area_words": [
+    "khao yai",
+    "nakhon ratchasima",
+    "thailand",
+    "pak chong"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 4
+  },
+  {
+   "key": "koh-lipe",
+   "name": "Koh Lipe",
+   "qid": null,
+   "name_en": "Koh Lipe",
+   "kind": "region",
+   "province": "Satun",
+   "lat": 6.515,
+   "lon": 99.25,
+   "radius_km": 9,
+   "boxes": [
+    [
+     6.45,
+     99.17,
+     6.58,
+     99.33
+    ]
+   ],
+   "area_words": [
+    "koh lipe",
+    "satun",
+    "thailand",
+    "ko lipe",
+    "lipe",
+    "adang",
+    "rawi"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 4
+  }
+ ],
+ "alternatives": [],
+ "merged": [],
+ "publication_allowed": false,
+ "region": "th-thailand-22",
+ "app_status": {
+  "code": "TH",
+  "in_app": true,
+  "destinations": [
+   "Bangkok",
+   "Koh Samui",
+   "Chiang Mai",
+   "Doi Suthep & Mae Rim",
+   "San Kamphaeng & Mae On",
+   "Lamphun",
+   "Krabi",
+   "Koh Lipe"
+  ],
+  "luna_places": 20,
+  "cover": true,
+  "text": true
+ }
+}
