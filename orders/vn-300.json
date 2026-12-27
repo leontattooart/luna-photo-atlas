@@ -1,0 +1,876 @@
+{
+ "schema": 1,
+ "kind": "luna_country_order",
+ "engine": "L43",
+ "territory": false,
+ "id": "vn-300",
+ "country_code": "VN",
+ "country_qid": "Q881",
+ "country_name": "Vietnam",
+ "target": 300,
+ "method": "order region vn-vietnam-analyse from editorial/route-luna-region-areas.json; quota by agreed weights (30/22/18/14/10/6/5/12/18/22/20/6/18/14/8/30/4/4/14/4/16/3/4/3/3/3)",
+ "cities": [
+  {
+   "key": "hanoi",
+   "name": "Hanoi",
+   "qid": null,
+   "name_en": "Hanoi",
+   "kind": "region",
+   "province": "Hanoi",
+   "lat": 21.025,
+   "lon": 105.825,
+   "radius_km": 9.1,
+   "boxes": [
+    [
+     20.95,
+     105.75,
+     21.1,
+     105.9
+    ]
+   ],
+   "area_words": [
+    "hanoi",
+    "vietnam",
+    "ha noi",
+    "old quarter",
+    "hoan kiem",
+    "ba dinh",
+    "west lake",
+    "temple of literature"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 29
+  },
+  {
+   "key": "ha-long-cat-ba",
+   "name": "Ha Long & Cat Ba",
+   "qid": null,
+   "name_en": "Ha Long & Cat Ba",
+   "kind": "region",
+   "province": "Quang Ninh / Hai Phong",
+   "lat": 20.865,
+   "lon": 107.1,
+   "radius_km": 23.4,
+   "boxes": [
+    [
+     20.68,
+     106.9,
+     21.05,
+     107.3
+    ]
+   ],
+   "area_words": [
+    "ha long & cat ba",
+    "quang ninh / hai phong",
+    "vietnam",
+    "ha long",
+    "halong",
+    "bai chay",
+    "tuan chau",
+    "cat ba",
+    "lan ha",
+    "bai tu long"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 21
+  },
+  {
+   "key": "ninh-binh",
+   "name": "Ninh Binh",
+   "qid": null,
+   "name_en": "Ninh Binh",
+   "kind": "region",
+   "province": "Ninh Binh",
+   "lat": 20.275,
+   "lon": 105.925,
+   "radius_km": 19.1,
+   "boxes": [
+    [
+     20.15,
+     105.8,
+     20.4,
+     106.05
+    ],
+    [
+     20.22,
+     105.55,
+     20.4,
+     105.75
+    ]
+   ],
+   "area_words": [
+    "ninh binh",
+    "vietnam",
+    "trang an",
+    "tam coc",
+    "hoa lu",
+    "bai dinh",
+    "mua cave",
+    "cuc phuong",
+    "van long"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 17
+  },
+  {
+   "key": "sa-pa",
+   "name": "Sa Pa",
+   "qid": null,
+   "name_en": "Sa Pa",
+   "kind": "region",
+   "province": "Lao Cai",
+   "lat": 22.335,
+   "lon": 103.835,
+   "radius_km": 14.7,
+   "boxes": [
+    [
+     22.22,
+     103.72,
+     22.45,
+     103.95
+    ],
+    [
+     22.5,
+     104.24,
+     22.58,
+     104.32
+    ]
+   ],
+   "area_words": [
+    "sa pa",
+    "lao cai",
+    "vietnam",
+    "sapa",
+    "fansipan",
+    "muong hoa",
+    "cat cat",
+    "bac ha"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 14
+  },
+  {
+   "key": "ha-giang",
+   "name": "Ha Giang",
+   "qid": null,
+   "name_en": "Ha Giang",
+   "kind": "region",
+   "province": "Tuyen Quang",
+   "lat": 23.04,
+   "lon": 105.15,
+   "radius_km": 33.7,
+   "boxes": [
+    [
+     22.78,
+     104.85,
+     23.3,
+     105.45
+    ]
+   ],
+   "area_words": [
+    "ha giang",
+    "tuyen quang",
+    "vietnam",
+    "dong van",
+    "meo vac",
+    "ma pi leng",
+    "quan ba",
+    "lung cu",
+    "yen minh"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 10
+  },
+  {
+   "key": "cao-bang",
+   "name": "Cao Bang",
+   "qid": null,
+   "name_en": "Cao Bang",
+   "kind": "region",
+   "province": "Cao Bang",
+   "lat": 22.75,
+   "lon": 106.475,
+   "radius_km": 24.5,
+   "boxes": [
+    [
+     22.6,
+     106.2,
+     22.9,
+     106.75
+    ]
+   ],
+   "area_words": [
+    "cao bang",
+    "vietnam",
+    "ban gioc",
+    "nguom ngao",
+    "pac bo",
+    "trung khanh"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 6
+  },
+  {
+   "key": "mai-chau-pu-luong",
+   "name": "Mai Chau & Pu Luong",
+   "qid": null,
+   "name_en": "Mai Chau & Pu Luong",
+   "kind": "region",
+   "province": "Phu Tho / Thanh Hoa",
+   "lat": 20.525,
+   "lon": 105.05,
+   "radius_km": 18.2,
+   "boxes": [
+    [
+     20.3,
+     104.95,
+     20.75,
+     105.15
+    ]
+   ],
+   "area_words": [
+    "mai chau & pu luong",
+    "phu tho / thanh hoa",
+    "vietnam",
+    "mai chau",
+    "pu luong",
+    "hoa binh",
+    "thanh hoa"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 5
+  },
+  {
+   "key": "phong-nha",
+   "name": "Phong Nha",
+   "qid": null,
+   "name_en": "Phong Nha",
+   "kind": "region",
+   "province": "Quang Tri",
+   "lat": 17.55,
+   "lon": 106.275,
+   "radius_km": 19.9,
+   "boxes": [
+    [
+     17.4,
+     106.1,
+     17.7,
+     106.45
+    ]
+   ],
+   "area_words": [
+    "phong nha",
+    "quang tri",
+    "vietnam",
+    "ke bang",
+    "paradise cave",
+    "son doong",
+    "dong hoi",
+    "quang binh"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 12
+  },
+  {
+   "key": "hue",
+   "name": "Hue",
+   "qid": null,
+   "name_en": "Hue",
+   "kind": "region",
+   "province": "Hue",
+   "lat": 16.465,
+   "lon": 107.59,
+   "radius_km": 16.9,
+   "boxes": [
+    [
+     16.38,
+     107.5,
+     16.55,
+     107.68
+    ],
+    [
+     16.8,
+     107,
+     17.1,
+     107.15
+    ]
+   ],
+   "area_words": [
+    "hue",
+    "vietnam",
+    "citadel",
+    "imperial city",
+    "perfume river",
+    "thien mu",
+    "khai dinh",
+    "dmz",
+    "vinh moc"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 17
+  },
+  {
+   "key": "da-nang",
+   "name": "Da Nang",
+   "qid": null,
+   "name_en": "Da Nang",
+   "kind": "region",
+   "province": "Da Nang",
+   "lat": 16.05,
+   "lon": 108.135,
+   "radius_km": 16.7,
+   "boxes": [
+    [
+     15.95,
+     107.95,
+     16.15,
+     108.32
+    ]
+   ],
+   "area_words": [
+    "da nang",
+    "vietnam",
+    "danang",
+    "ba na",
+    "golden bridge",
+    "marble mountains",
+    "son tra",
+    "my khe",
+    "dragon bridge"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 21
+  },
+  {
+   "key": "hoi-an-my-son",
+   "name": "Hoi An & My Son",
+   "qid": null,
+   "name_en": "Hoi An & My Son",
+   "kind": "region",
+   "province": "Da Nang",
+   "lat": 15.885,
+   "lon": 108.4,
+   "radius_km": 10.9,
+   "boxes": [
+    [
+     15.83,
+     108.28,
+     15.94,
+     108.52
+    ],
+    [
+     15.74,
+     108.09,
+     15.81,
+     108.16
+    ]
+   ],
+   "area_words": [
+    "hoi an & my son",
+    "da nang",
+    "vietnam",
+    "hoi an",
+    "ancient town",
+    "an bang",
+    "cua dai",
+    "cu lao cham",
+    "my son",
+    "tra que"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 19
+  },
+  {
+   "key": "quy-nhon",
+   "name": "Quy Nhon",
+   "qid": null,
+   "name_en": "Quy Nhon",
+   "kind": "region",
+   "province": "Gia Lai",
+   "lat": 13.785,
+   "lon": 109.2,
+   "radius_km": 15.9,
+   "boxes": [
+    [
+     13.62,
+     109.1,
+     13.95,
+     109.3
+    ]
+   ],
+   "area_words": [
+    "quy nhon",
+    "gia lai",
+    "vietnam",
+    "ky co",
+    "eo gio",
+    "binh dinh",
+    "thap doi"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 6
+  },
+  {
+   "key": "nha-trang",
+   "name": "Nha Trang",
+   "qid": null,
+   "name_en": "Nha Trang",
+   "kind": "region",
+   "province": "Khanh Hoa",
+   "lat": 12.25,
+   "lon": 109.2,
+   "radius_km": 15.2,
+   "boxes": [
+    [
+     12.1,
+     109.1,
+     12.4,
+     109.3
+    ]
+   ],
+   "area_words": [
+    "nha trang",
+    "khanh hoa",
+    "vietnam",
+    "po nagar",
+    "hon mun",
+    "vinwonders",
+    "hon tre"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 17
+  },
+  {
+   "key": "da-lat",
+   "name": "Da Lat",
+   "qid": null,
+   "name_en": "Da Lat",
+   "kind": "region",
+   "province": "Lam Dong",
+   "lat": 11.95,
+   "lon": 108.44,
+   "radius_km": 13,
+   "boxes": [
+    [
+     11.85,
+     108.33,
+     12.05,
+     108.55
+    ]
+   ],
+   "area_words": [
+    "da lat",
+    "lam dong",
+    "vietnam",
+    "dalat",
+    "xuan huong",
+    "langbiang",
+    "datanla",
+    "crazy house"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 13
+  },
+  {
+   "key": "mui-ne-phan-thiet",
+   "name": "Mui Ne & Phan Thiet",
+   "qid": null,
+   "name_en": "Mui Ne & Phan Thiet",
+   "kind": "region",
+   "province": "Lam Dong",
+   "lat": 10.94,
+   "lon": 108.225,
+   "radius_km": 12.8,
+   "boxes": [
+    [
+     10.88,
+     108.05,
+     11,
+     108.4
+    ]
+   ],
+   "area_words": [
+    "mui ne & phan thiet",
+    "lam dong",
+    "vietnam",
+    "mui ne",
+    "phan thiet",
+    "white sand dunes",
+    "red sand dunes",
+    "fairy stream",
+    "binh thuan"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 8
+  },
+  {
+   "key": "ho-chi-minh-city",
+   "name": "Ho Chi Minh City",
+   "qid": null,
+   "name_en": "Ho Chi Minh City",
+   "kind": "region",
+   "province": "Ho Chi Minh City",
+   "lat": 10.78,
+   "lon": 106.69,
+   "radius_km": 14.7,
+   "boxes": [
+    [
+     10.7,
+     106.6,
+     10.86,
+     106.78
+    ],
+    [
+     11.03,
+     106.4,
+     11.2,
+     106.56
+    ]
+   ],
+   "area_words": [
+    "ho chi minh city",
+    "vietnam",
+    "ho chi minh",
+    "saigon",
+    "ben thanh",
+    "district 1",
+    "cholon",
+    "cu chi"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 29
+  },
+  {
+   "key": "vung-tau",
+   "name": "Vung Tau",
+   "qid": null,
+   "name_en": "Vung Tau",
+   "kind": "region",
+   "province": "Ho Chi Minh City",
+   "lat": 10.385,
+   "lon": 107.1,
+   "radius_km": 7.8,
+   "boxes": [
+    [
+     10.32,
+     107.04,
+     10.45,
+     107.16
+    ]
+   ],
+   "area_words": [
+    "vung tau",
+    "ho chi minh city",
+    "vietnam",
+    "christ of vung tau",
+    "back beach",
+    "front beach"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 4
+  },
+  {
+   "key": "tay-ninh",
+   "name": "Tay Ninh",
+   "qid": null,
+   "name_en": "Tay Ninh",
+   "kind": "region",
+   "province": "Tay Ninh",
+   "lat": 11.335,
+   "lon": 106.125,
+   "radius_km": 9.9,
+   "boxes": [
+    [
+     11.25,
+     106.05,
+     11.42,
+     106.2
+    ]
+   ],
+   "area_words": [
+    "tay ninh",
+    "vietnam",
+    "cao dai",
+    "ba den",
+    "holy see"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 4
+  },
+  {
+   "key": "mekong-delta",
+   "name": "Mekong-Delta",
+   "qid": null,
+   "name_en": "Mekong Delta",
+   "kind": "region",
+   "province": "Can Tho / Vinh Long / Dong Thap",
+   "lat": 10.175,
+   "lon": 106.075,
+   "radius_km": 36.2,
+   "boxes": [
+    [
+     9.95,
+     105.7,
+     10.4,
+     106.45
+    ]
+   ],
+   "area_words": [
+    "mekong-delta",
+    "mekong delta",
+    "can tho / vinh long / dong thap",
+    "vietnam",
+    "mekong",
+    "can tho",
+    "cai rang",
+    "my tho",
+    "ben tre",
+    "vinh long",
+    "floating market"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 13
+  },
+  {
+   "key": "chau-doc",
+   "name": "Chau Doc",
+   "qid": null,
+   "name_en": "Chau Doc",
+   "kind": "region",
+   "province": "An Giang",
+   "lat": 10.65,
+   "lon": 105.075,
+   "radius_km": 13.9,
+   "boxes": [
+    [
+     10.55,
+     104.95,
+     10.75,
+     105.2
+    ]
+   ],
+   "area_words": [
+    "chau doc",
+    "an giang",
+    "vietnam",
+    "sam mountain",
+    "tra su",
+    "ba chua xu"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 4
+  },
+  {
+   "key": "phu-quoc",
+   "name": "Phu Quoc",
+   "qid": null,
+   "name_en": "Phu Quoc",
+   "kind": "region",
+   "province": "An Giang",
+   "lat": 10.2,
+   "lon": 103.95,
+   "radius_km": 24.1,
+   "boxes": [
+    [
+     9.95,
+     103.8,
+     10.45,
+     104.1
+    ]
+   ],
+   "area_words": [
+    "phu quoc",
+    "an giang",
+    "vietnam",
+    "duong dong",
+    "an thoi",
+    "sao beach",
+    "hon thom",
+    "sunset town",
+    "vinpearl"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 15
+  },
+  {
+   "key": "ha-tien",
+   "name": "Ha Tien",
+   "qid": null,
+   "name_en": "Ha Tien",
+   "kind": "region",
+   "province": "An Giang",
+   "lat": 10.375,
+   "lon": 104.475,
+   "radius_km": 5.6,
+   "boxes": [
+    [
+     10.33,
+     104.43,
+     10.42,
+     104.52
+    ]
+   ],
+   "area_words": [
+    "ha tien",
+    "an giang",
+    "vietnam",
+    "mui nai",
+    "thach dong",
+    "kien giang"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 3
+  },
+  {
+   "key": "con-dao",
+   "name": "Con Dao",
+   "qid": null,
+   "name_en": "Con Dao",
+   "kind": "region",
+   "province": "Ho Chi Minh City",
+   "lat": 8.7,
+   "lon": 106.615,
+   "radius_km": 11.5,
+   "boxes": [
+    [
+     8.6,
+     106.53,
+     8.8,
+     106.7
+    ]
+   ],
+   "area_words": [
+    "con dao",
+    "ho chi minh city",
+    "vietnam",
+    "con son",
+    "con dao prison",
+    "dam trau"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 4
+  },
+  {
+   "key": "ba-be",
+   "name": "Ba Be",
+   "qid": null,
+   "name_en": "Ba Be",
+   "kind": "region",
+   "province": "Thai Nguyen",
+   "lat": 22.415,
+   "lon": 105.625,
+   "radius_km": 8.4,
+   "boxes": [
+    [
+     22.35,
+     105.55,
+     22.48,
+     105.7
+    ]
+   ],
+   "area_words": [
+    "ba be",
+    "thai nguyen",
+    "vietnam",
+    "bac kan",
+    "pac ngoi"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 3
+  },
+  {
+   "key": "dien-bien-phu",
+   "name": "Dien Bien Phu",
+   "qid": null,
+   "name_en": "Dien Bien Phu",
+   "kind": "region",
+   "province": "Dien Bien",
+   "lat": 21.38,
+   "lon": 103.02,
+   "radius_km": 5.4,
+   "boxes": [
+    [
+     21.33,
+     102.98,
+     21.43,
+     103.06
+    ]
+   ],
+   "area_words": [
+    "dien bien phu",
+    "dien bien",
+    "vietnam",
+    "a1 hill"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 3
+  },
+  {
+   "key": "buon-ma-thuot",
+   "name": "Buon Ma Thuot",
+   "qid": null,
+   "name_en": "Buon Ma Thuot",
+   "kind": "region",
+   "province": "Dak Lak",
+   "lat": 12.675,
+   "lon": 108.025,
+   "radius_km": 9.3,
+   "boxes": [
+    [
+     12.6,
+     107.95,
+     12.75,
+     108.1
+    ]
+   ],
+   "area_words": [
+    "buon ma thuot",
+    "dak lak",
+    "vietnam",
+    "ban don",
+    "dray nur",
+    "coffee"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 3
+  }
+ ],
+ "alternatives": [],
+ "merged": [],
+ "publication_allowed": false,
+ "region": "vn-vietnam-analyse",
+ "app_status": {
+  "code": "VN",
+  "in_app": false,
+  "destinations": [],
+  "luna_places": 0,
+  "cover": false,
+  "text": false
+ }
+}
