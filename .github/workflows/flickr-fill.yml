@@ -77,10 +77,11 @@ jobs:
           # Without the registered client Openverse answers 429 after a few searches (2026-12-28: 11 searches in 60 min).
           if [ -z "${OPENVERSE_CLIENT_ID:-}" ] || [ -z "${OPENVERSE_CLIENT_SECRET:-}" ]; then echo "::error::Secrets OPENVERSE_CLIENT_ID and OPENVERSE_CLIENT_SECRET are needed in this repository"; exit 1; fi
           # The secrets must also be accepted: a refused client silently falls back to anonymous searches (429).
+          id_t=$(printf '%s' "$OPENVERSE_CLIENT_ID" | tr -d '[:space:]'); sec_t=$(printf '%s' "$OPENVERSE_CLIENT_SECRET" | tr -d '[:space:]')
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST https://api.openverse.org/v1/auth_tokens/token/ \
-            --data-urlencode grant_type=client_credentials --data-urlencode "client_id=$OPENVERSE_CLIENT_ID" --data-urlencode "client_secret=$OPENVERSE_CLIENT_SECRET" || true)
-          if [ "$code" != "200" ]; then echo "::error::Openverse refused the registered client (HTTP $code): check OPENVERSE_CLIENT_ID and OPENVERSE_CLIENT_SECRET (client verified by e-mail?)"; exit 1; fi
-          echo "Openverse client accepted."
+            --data-urlencode grant_type=client_credentials --data-urlencode "client_id=$id_t" --data-urlencode "client_secret=$sec_t" || true)
+          if [ "$code" != "200" ]; then echo "::error::Openverse refused the registered client (HTTP $code; id length ${#id_t}, secret length ${#sec_t}): check OPENVERSE_CLIENT_ID and OPENVERSE_CLIENT_SECRET (client verified by e-mail?)"; exit 1; fi
+          echo "Openverse client accepted (id length ${#id_t}, secret length ${#sec_t})."
           A="$RUNNER_TEMP/atlas"; mkdir -p "$A"
           gh release download atlas --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir "$A"
           id=$(node -e "console.log(require('./'+process.argv[1]).id)" "$ORDER")
