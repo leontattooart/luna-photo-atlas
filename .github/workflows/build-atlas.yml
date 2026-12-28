@@ -197,6 +197,7 @@ jobs:
           ROUTE_ATLAS_OPENVERSE_WAIT_MIN: '60'
         run: |
           set -euo pipefail
+          if [ -z "${OPENVERSE_CLIENT_ID:-}" ] || [ -z "${OPENVERSE_CLIENT_SECRET:-}" ]; then echo "::warning::No registered Openverse client: no Flickr fill"; exit 1; fi
           A="$RUNNER_TEMP/atlas"; F="$RUNNER_TEMP/filled"; mkdir -p "$F"
           id=$(node -e "console.log(require('./${{ inputs.order }}').id)")
           parts=""; for f in "$A"/part-order-*.json; do [ -f "$f" ] && parts="$parts --atlas $f"; done

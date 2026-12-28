@@ -74,6 +74,8 @@ jobs:
           MAX: ${{ inputs.max_places }}
         run: |
           set -euo pipefail
+          # Without the registered client Openverse answers 429 after a few searches (2026-12-28: 11 searches in 60 min).
+          if [ -z "${OPENVERSE_CLIENT_ID:-}" ] || [ -z "${OPENVERSE_CLIENT_SECRET:-}" ]; then echo "::error::Secrets OPENVERSE_CLIENT_ID and OPENVERSE_CLIENT_SECRET are needed in this repository"; exit 1; fi
           A="$RUNNER_TEMP/atlas"; mkdir -p "$A"
           gh release download atlas --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir "$A"
           id=$(node -e "console.log(require('./'+process.argv[1]).id)" "$ORDER")
