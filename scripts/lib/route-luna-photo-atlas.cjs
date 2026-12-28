@@ -917,6 +917,6 @@ function summary(atlas){
   vision:atlas.vision,flickr:atlas.flickr||null,top_places:atlas.places.slice(0,25).map(p=>({label:p.label,kind:p.kind,tier:p.tier,strong:p.strong_photos,visual_matches:p.visual_matches,pool:p.pool_photos,flickr:p.links.filter(l=>l.link==='atlas_flickr_name').length,authors:p.distinct_authors,footprint:Boolean(p.footprint)})),
   clusters:atlas.clusters.length};
 }
-module.exports={EXPERIENCE_OSM,EXPERIENCE_FILTERS,EXPERIENCE_SHARE,experienceOf,timeoutFor,imageInfoBatches,OVERPASS,OVERPASS_ENDPOINTS,searchTerms,commonsSearchUrl,commonsNameHits,commonsNameSearch,overpassUrl,osmFeature,mergeOsm,commonsRefs,distanceM,poolRadiusOf,POOL_LINKS,VERSION,FILE,REF_FILE,TIERS,LINKS,STRONG,COMMONS,WIKIDATA,GEO_LIMIT,km,checkBoxes,cellsFor,circle,split,
+module.exports={stubOf,EXPERIENCE_OSM,EXPERIENCE_FILTERS,EXPERIENCE_SHARE,experienceOf,timeoutFor,imageInfoBatches,OVERPASS,OVERPASS_ENDPOINTS,searchTerms,commonsSearchUrl,commonsNameHits,commonsNameSearch,overpassUrl,osmFeature,mergeOsm,commonsRefs,distanceM,poolRadiusOf,POOL_LINKS,VERSION,FILE,REF_FILE,TIERS,LINKS,STRONG,COMMONS,WIKIDATA,GEO_LIMIT,km,checkBoxes,cellsFor,circle,split,
  geoUrl,entitiesUrl,membersUrl,imageInfoUrl,namesOf,core,nameScore,placeFromEntity,placeFromCategory,kindOf,linkGeoFiles,
  tierOf,scorePlace,strongRecord,makeGetter,clusters,geoScan,build,merge,verify,install,installFromEnv,covers,load,forCampaign,lookup,servedLinks,photosForCandidate,isLead,townNames,leadScore,isExcluded,promptLeads,summary};

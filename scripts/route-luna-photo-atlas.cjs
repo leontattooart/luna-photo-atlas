@@ -15,6 +15,8 @@
 //   merge   --atlas <part1.json> --atlas <part2.json> ... --out <atlas.json>   (parallel window builds)
 //   preset  <name> --part <k>: only window k (one runner per window)
 //   summary --atlas <a.json>
+//   flickr-fill --atlas <merged.json> --order <order.json> --out <atlas.json> [--max-places N] [--vision local]
+//                                            (L52: Flickr for places still lacking photos, small destinations first)
 //   order-parts <order.json>                 (L43 country order from the Luna repo: one build part per grid cell)
 //   order <order.json> --part <city>.<k> --out <atlas.json>   (build one cell of one destination)
 const fs=require('node:fs'),path=require('node:path');
@@ -128,6 +130,18 @@ async function main(argv){
  if(cmd==='order-parts'){const parts=orderCells(readOrder(o._[0])).map(c=>({preset:'order',part:c.part}));console.log(JSON.stringify(parts));return parts;}
  if(cmd==='order'){const ord=readOrder(o._[0]),cell=orderCells(ord).find(c=>c.part===one(o,'part'));if(!cell)throw Error('Unknown --part '+one(o,'part'));
   return build([cell.box],ord.id+'-'+cell.city.key,one(o,'out'),Number(one(o,'max-requests',false)||8000),one(o,'vision',false)==='local',flickrOpt(o,cell.city.area_words),cell.city.area_words);}
+ // L52: Flickr fill of a merged country atlas (once, serially, small destinations first).
+ if(cmd==='flickr-fill'){
+  const FF=require('./lib/route-luna-photo-atlas-flickr-fill.cjs'),F=require('./lib/route-luna-photo-atlas-flickr.cjs');
+  const atlas=JSON.parse(fs.readFileSync(one(o,'atlas'),'utf8')),ord=readOrder(one(o,'order'));
+  const max=Number(one(o,'max-places',false)||FF.DEFAULT_MAX_PLACES);
+  if(!Number.isInteger(max)||max<1||max>20000)throw Error('--max-places must be 1..20000');
+  const started=Date.now(),log=m=>console.error('['+Math.round((Date.now()-started)/1000)+'s] '+m);
+  const runner=one(o,'vision',false)==='local'?require('./lib/route-luna-photo-atlas-vision.cjs').pythonRunner():null;
+  const pageSize=process.env.OPENVERSE_CLIENT_ID&&process.env.OPENVERSE_CLIENT_SECRET?50:20;
+  const sum=await FF.fill(atlas,ord.cities,{get:F.makeGetter({log}).get,runner,maxPlaces:max,log,pageSize});
+  write(one(o,'out'),atlas);console.log(JSON.stringify(sum,null,1));return sum;
+ }
  if(cmd==='summary'){console.log(JSON.stringify(atlasLib.summary(JSON.parse(fs.readFileSync(one(o,'atlas'),'utf8'))),null,1));return null;}
  throw Error('Usage: build | preset | replay | summary (see header)');
 }

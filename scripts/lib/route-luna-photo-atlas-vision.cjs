@@ -63,7 +63,12 @@ function analyse(places,photos,results){
  }
  const cal=calibrate(places,photos,emb);
  const T=cal.threshold;
- for(const p of places){
+ for(const p of places)placePass(p,photos,emb,T);
+ return {...cal,embedded:emb.size,junk:[...emb.keys()].filter(id=>photos[id].atlas_visual.junk).length,
+  near_duplicates:[...emb.keys()].filter(id=>photos[id].atlas_visual.near_duplicate_of).length};
+}
+// One place: consensus, visual matches and near-duplicates (pure).
+function placePass(p,photos,emb,T){
   const named=p.links.filter(l=>['wikidata_P18','atlas_category','atlas_geo_name','atlas_commons_name'].includes(l.link)&&emb.has(l.id)&&!photos[l.id].atlas_visual.junk);
   // consensus of named photos: other contributors showing the same scene
   for(const l of named){
@@ -94,9 +99,25 @@ function analyse(places,photos,results){
    if(dup&&photos[l.id].atlas_visual.near_duplicate_of===undefined)photos[l.id].atlas_visual.near_duplicate_of=dup.id;
    else kept.push(l);
   }
+}
+// L52 Flickr fill: embeddings stored in the atlas stay as they are (no new
+// download, no model run); only the new results are judged. The threshold is
+// calibrated over the whole atlas, and only the touched places are passed.
+function reanalyse(places,photos,results,touched){
+ const emb=new Map();
+ for(const [id,rec] of Object.entries(photos)){
+  const e=rec?.atlas_visual?.embedding;if(typeof e!=='string')continue;
+  const v=decode(e);if(v.length>=64)emb.set(id,v);
  }
- return {...cal,embedded:emb.size,junk:[...emb.keys()].filter(id=>photos[id].atlas_visual.junk).length,
-  near_duplicates:[...emb.keys()].filter(id=>photos[id].atlas_visual.near_duplicate_of).length};
+ let fresh=0;
+ for(const r of results){
+  if(!photos[r.id]||!Array.isArray(r.scores)||r.scores.length!==PROMPTS.length||typeof r.embedding!=='string')continue;
+  const v=decode(r.embedding);if(v.length<64)continue;
+  emb.set(r.id,v);photos[r.id].atlas_visual={...judge(r.scores),embedding:r.embedding};fresh++;
+ }
+ const cal=calibrate(places,photos,emb);
+ for(const p of touched)placePass(p,photos,emb,cal.threshold);
+ return {...cal,embedded_new:fresh,places:touched.length};
 }
 const LINK_RANK={wikidata_P18:3,atlas_category:2,atlas_geo_name:2,atlas_commons_name:2,atlas_geo_pool:0,atlas_geo_anchor:0,atlas_flickr_name:0.5};
 function rank(l,photos){
@@ -216,4 +237,4 @@ async function apply(places,photos,{runner,fetchThumbsImpl=fetchThumbs,maxImages
  return {...summary,selected:selected.length,cache_hits:hits,thumbnails:thumbs,thumbnail_errors:errorCount,
   model:'google/siglip2-base-patch16-224',prompts:PROMPTS.length};
 }
-module.exports={SCENIC,JUNK,PROMPTS,MIN_THRESHOLD,DUPLICATE,decode,cosine,judge,calibrate,analyse,rank,selection,thumbUrl,fetchThumbs,pythonRunner,cacheKey,emptyCache,loadCache,saveCache,apply};
+module.exports={SCENIC,JUNK,PROMPTS,MIN_THRESHOLD,DUPLICATE,decode,cosine,judge,calibrate,analyse,placePass,reanalyse,rank,selection,thumbUrl,fetchThumbs,pythonRunner,cacheKey,emptyCache,loadCache,saveCache,apply};

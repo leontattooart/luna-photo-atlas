@@ -1,0 +1,90 @@
+name: Photo atlas Flickr fill (free)
+# L52 (2026-12-28): Flickr photos for places that still lack photos, once per
+# country atlas, on ONE runner, serially, small destinations and islands first.
+# Free: Openverse (registered client) and the local model only. No paid
+# service, no AI API, no database. The new atlas is stored next to the old one
+# as a new release asset; the old asset stays unchanged.
+on:
+  workflow_dispatch:
+    inputs:
+      order:
+        description: 'L43 country order file, e.g. orders/vn-400.json'
+        type: string
+        required: true
+      asset:
+        description: 'Merged atlas asset of release "atlas", e.g. photo-atlas-vn-400-52183759033.json'
+        type: string
+        required: true
+      max_places:
+        description: Places searched at most
+        type: string
+        default: '1500'
+run-name: Flickr fill ${{ inputs.asset }}
+permissions:
+  contents: write
+concurrency:
+  group: flickr-fill-${{ inputs.order }}
+  cancel-in-progress: false
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Inputs and offline tests
+        env:
+          ORDER: ${{ inputs.order }}
+          ASSET: ${{ inputs.asset }}
+          MAX: ${{ inputs.max_places }}
+        run: |
+          set -euo pipefail
+          [[ "$ORDER" =~ ^orders/[a-z]{2}-[0-9]{1,5}\.json$ ]] || { echo "::error::order must be orders/<cc>-<n>.json"; exit 1; }
+          [[ "$ASSET" =~ ^photo-atlas-[a-z0-9-]+\.json$ ]] || { echo "::error::bad asset name"; exit 1; }
+          [[ "$MAX" =~ ^[0-9]{1,5}$ ]] || { echo "::error::bad max_places"; exit 1; }
+          node scripts/verify-route-luna-photo-atlas.cjs
+      - uses: actions/setup-python@v5
+        id: py
+        with:
+          python-version: '3.13'
+      - uses: actions/cache@v4
+        id: runtime
+        with:
+          path: ~/.cache/route-b12
+          key: route-b12-linux-x64-py${{ steps.py.outputs.python-version }}-siglip2-02c35f2-v1
+      - name: Local model setup if the cache missed
+        if: steps.runtime.outputs.cache-hit != 'true'
+        run: bash scripts/route-luna-install-local-vision.sh
+      - name: Flickr fill
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROUTE_WIKIMEDIA_CONTACT: https://github.com/leontattooart
+          OPENVERSE_CLIENT_ID: ${{ secrets.OPENVERSE_CLIENT_ID }}
+          OPENVERSE_CLIENT_SECRET: ${{ secrets.OPENVERSE_CLIENT_SECRET }}
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          # One runner, so a longer patience than a build window.
+          ROUTE_ATLAS_OPENVERSE_WAIT_MIN: '60'
+          ORDER: ${{ inputs.order }}
+          ASSET: ${{ inputs.asset }}
+          MAX: ${{ inputs.max_places }}
+        run: |
+          set -euo pipefail
+          A="$RUNNER_TEMP/atlas"; mkdir -p "$A"
+          gh release download atlas --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir "$A"
+          id=$(node -e "console.log(require('./'+process.argv[1]).id)" "$ORDER")
+          out="$A/photo-atlas-$id-${{ github.run_id }}.json"
+          node scripts/route-luna-photo-atlas.cjs flickr-fill --atlas "$A/$ASSET" --order "$ORDER" --out "$out" --max-places "$MAX" --vision local > "$A/fill-summary.json"
+          node -e "const s=require(process.argv[1]);const rows=Object.entries(s.per_city).map(([k,v])=>'| '+k+' | '+v.ready_before+' | '+v.searched+' | '+v.places_with_flickr+' | '+v.photos+' | '+(v.photo_ready_gained||0)+' |');console.log(['### Flickr fill','',s.queried+' searches, '+s.photos+' photos, '+s.places_with_flickr+' places with Flickr, '+s.photo_ready_gained+' places newly photo-ready'+(s.stopped?' (stopped: '+s.stopped+')':''),'','| destination | photo-ready before | searched | with Flickr | photos | newly photo-ready |','|---|---|---|---|---|---|',...rows].join('\n'))" "$A/fill-summary.json" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum "$out" >> "$GITHUB_STEP_SUMMARY"
+          gh release upload atlas --repo "$GITHUB_REPOSITORY" "$out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flickr-fill-summary-${{ github.run_id }}
+          path: ${{ runner.temp }}/atlas/fill-summary.json
+          retention-days: 30

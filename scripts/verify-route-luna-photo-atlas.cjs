@@ -277,6 +277,32 @@ const fake=async url=>{
  const noVision=await atlasLib.build({boxes:[BOX],areaId:'th-test-atlas',get:fake,now:()=>'2026-12-03T00:00:00Z',flickr:{get:ovGet,maxQueries:50,areaWords:['samui']}});
  assert(!atlasLib.photosForCandidate(noVision,{name:'Lipa Noi Beach',latitude:LIPA[0],longitude:LIPA[1]}).photos.some(p=>p.provider==='openverse_flickr'),'Flickr never served without the visual pass');
  assert.equal(withFlickr.stats.flickr_photos,7);
+ // L52 Flickr fill: after the merge, once, small destinations first, only
+ // places still lacking photos, same rules and visual basis as in the build.
+ {
+  const FF=require('./lib/route-luna-photo-atlas-flickr-fill.cjs');
+  const base=JSON.parse(JSON.stringify(visual));
+  const cities=[{key:'samui',boxes:[BOX],area_words:['samui']}];
+  const {todo}=FF.plan(base.places,cities,{maxPlaces:50});
+  assert(todo.every(t=>['none','thin'].includes(t.place.tier)&&!['settlement','area'].includes(t.place.kind)),'fill plans only places lacking photos, no towns');
+  const before=base.places.find(p=>p.atlas_place_id==='wd:Q3');
+  ovQueries.length=0;
+  const sum=await FF.fill(base,cities,{get:ovGet,runner,fetchThumbsImpl:thumbs,now:()=>'2026-12-03T00:00:00Z'});
+  const after=base.places.find(p=>p.atlas_place_id==='wd:Q3');
+  assert(ovQueries.includes('Chaweng Beach')&&!ovQueries.includes('Ko Samui'),'fill searches Chaweng Beach, never the island');
+  assert(sum.photos>0&&base.flickr_fill.policy===FF.VERSION,'fill records its summary');
+  assert(after.visual_matches>before.visual_matches,'Chaweng Beach gains visually matched Flickr photos');
+  assert.equal(after.links.find(l=>l.link==='atlas_flickr_name'&&base.photos[l.id].author==='jon').visual_match,false,'no area word: never on the mutual basis');
+  assert(base.places.every(p=>p.atlas_place_id!=='wd:Q3'||p.tier!==before.tier||p.visual_matches>before.visual_matches));
+  atlasLib.verify(base);FF.checkAtlas(base);
+  const s2=FF.plan([{atlas_place_id:'x',label:'Xa Chiềng Châu',kind:'site',tier:'none',types:['Q2389082'],links:[],latitude:BOX[0]+0.001,longitude:BOX[1]+0.001}],cities);
+  assert.equal(s2.todo.length,0,'communes and other non-visitor types are not searched');
+  const two=[{key:'big',boxes:[[0,0,1,1]],area_words:[]},{key:'small',boxes:[[2,2,3,3]],area_words:[]}];
+  const mk=(id,lat,tier,sitelinks=0)=>({atlas_place_id:id,label:'Place '+id,kind:'site',tier,types:[],links:[],latitude:lat,longitude:lat,sitelinks});
+  const pl=[...Array.from({length:FF.BIG_CITY_READY},(_,i)=>mk('r'+i,0.5,'rich')),mk('b1',0.5,'none',30),mk('b2',0.5,'none',20),mk('s1',2.5,'none',1),mk('s2',2.5,'thin',2)];
+  assert.deepEqual(FF.plan(pl,two).todo.map(t=>t.place.atlas_place_id),['s2','s1','b1','b2'],'small destinations first, big cities last, famous first');
+  assert.deepEqual(FF.plan(pl,two,{maxPlaces:2}).todo.map(t=>t.place.atlas_place_id),['s2','s1'],'the cap keeps the small destinations');
+ }
 
  // replay on a synthetic archive
  const arch=path.join(tmp,'arch','run','places','001');fs.mkdirSync(arch,{recursive:true});
