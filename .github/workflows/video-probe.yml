@@ -1,0 +1,27 @@
+name: Video probe (free)
+# Counts freely licensed videos (Wikimedia Commons, Internet Archive) for the
+# places of a list. No AI, no paid service, nothing published.
+on:
+  workflow_dispatch:
+    inputs:
+      list:
+        description: 'JSON list of {name, area}'
+        type: string
+        default: 'probes/vn-rejected-75.json'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Probe
+        env:
+          LIST: ${{ inputs.list }}
+        run: |
+          set -euo pipefail
+          python3 -I probes/video-probe.py "$LIST" | tee probe.txt
+          { echo '```'; cat probe.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
