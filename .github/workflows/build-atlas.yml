@@ -28,9 +28,14 @@ on:
         description: 'Luna order id to hand on when this atlas is published (needs the LUNA_ORDER_TOKEN secret)'
         type: string
         default: ''
+      reuse_run:
+        description: 'Run id of an earlier build of the same order: skip the window builds and merge its parts again (2026-12-31, Japan)'
+        type: string
+        default: ''
 run-name: ${{ inputs.preset == 'order' && format('Photo atlas {0}', inputs.order) || format('Photo atlas {0}', inputs.preset) }}
 permissions:
   contents: read
+  actions: read
 # 2026-12-13: atlases of different countries build in parallel; the same
 # order or preset still builds one at a time.
 concurrency:
@@ -38,6 +43,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   plan:
+    if: inputs.reuse_run == ''
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
@@ -76,7 +82,7 @@ jobs:
         with:
           node-version: '22'
       - name: Offline tests (simulated sources)
-        run: node scripts/verify-route-luna-photo-atlas.cjs && node scripts/verify-route-luna-atlas-order.cjs
+        run: node scripts/verify-route-luna-photo-atlas.cjs && node scripts/verify-route-luna-atlas-order.cjs && node scripts/verify-route-luna-large-json.cjs
       - uses: actions/setup-python@v5
         id: py
         with:
@@ -172,7 +178,9 @@ jobs:
           node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          pattern: atlas-part-order-*-${{ github.run_id }}
+          pattern: atlas-part-order-*-${{ inputs.reuse_run || github.run_id }}
+          run-id: ${{ inputs.reuse_run || github.run_id }}
+          github-token: ${{ github.token }}
           merge-multiple: true
           path: ${{ runner.temp }}/atlas
       - uses: actions/setup-python@v5
@@ -202,9 +210,10 @@ jobs:
           id=$(node -e "console.log(require('./${{ inputs.order }}').id)")
           parts=""; for f in "$A"/part-order-*.json; do [ -f "$f" ] && parts="$parts --atlas $f"; done
           [ -n "$parts" ] || { echo "no parts"; exit 1; }
-          node scripts/route-luna-photo-atlas.cjs merge $parts --id "$id-photo-atlas" --out "$F/merged.json" > /dev/null
-          node scripts/route-luna-photo-atlas.cjs flickr-fill --atlas "$F/merged.json" --order "${{ inputs.order }}" --out "$F/filled-order.json" --max-places 1500 --vision local > "$F/fill-summary.json"
-          rm "$F/merged.json"; cat "$F/fill-summary.json" | head -c 4000
+          # 2026-12-31: the parts are merged in memory; a country atlas can exceed one 512 MB string.
+          export NODE_OPTIONS=--max-old-space-size=12288
+          node scripts/route-luna-photo-atlas.cjs flickr-fill $parts --id "$id-photo-atlas" --order "${{ inputs.order }}" --out "$F/filled-order.json" --max-places 1500 --vision local > "$F/fill-summary.json"
+          cat "$F/fill-summary.json" | head -c 4000
       - uses: actions/upload-artifact@v4
         with:
           name: atlas-filled-${{ github.run_id }}
@@ -214,9 +223,10 @@ jobs:
     needs: [build, fill]
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -226,7 +236,9 @@ jobs:
           node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          pattern: atlas-part-*-${{ github.run_id }}
+          pattern: atlas-part-*-${{ inputs.reuse_run || github.run_id }}
+          run-id: ${{ inputs.reuse_run || github.run_id }}
+          github-token: ${{ github.token }}
           merge-multiple: true
           path: ${{ runner.temp }}/atlas
       - uses: actions/download-artifact@v4
@@ -239,6 +251,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          export NODE_OPTIONS=--max-old-space-size=12288
           A="$RUNNER_TEMP/atlas"; R=atlas; files=()
           for preset in koh-samui bodensee muenchen; do
             parts=""
@@ -253,10 +266,14 @@ jobs:
             parts=""; for f in "$A"/part-order-*.json; do [ -f "$f" ] && parts="$parts --atlas $f"; done
             if [ -f "$RUNNER_TEMP/filled/filled-order.json" ]; then
               # L52: the Flickr-filled merge of the fill job
-              node scripts/route-luna-photo-atlas.cjs summary --atlas "$RUNNER_TEMP/filled/filled-order.json" > /dev/null
-              cp "$RUNNER_TEMP/filled/filled-order.json" "$A/photo-atlas-$id-${{ github.run_id }}.json" && files+=("$A/photo-atlas-$id-${{ github.run_id }}.json")
+              cp "$RUNNER_TEMP/filled/filled-order.json" "$RUNNER_TEMP/full.json"
             else
-              [ -n "$parts" ] && node scripts/route-luna-photo-atlas.cjs merge $parts --id "$id-photo-atlas" --out "$A/photo-atlas-$id-${{ github.run_id }}.json" && files+=("$A/photo-atlas-$id-${{ github.run_id }}.json")
+              [ -n "$parts" ] && node scripts/route-luna-photo-atlas.cjs merge $parts --id "$id-photo-atlas" --out "$RUNNER_TEMP/full.json" > /dev/null
+            fi
+            # 2026-12-31: the published atlas drops the image embeddings and photos without a place.
+            if [ -f "$RUNNER_TEMP/full.json" ]; then
+              node scripts/route-luna-photo-atlas.cjs slim --atlas "$RUNNER_TEMP/full.json" --out "$A/photo-atlas-$id-${{ github.run_id }}.json" | tee -a "$GITHUB_STEP_SUMMARY"
+              rm "$RUNNER_TEMP/full.json"; files+=("$A/photo-atlas-$id-${{ github.run_id }}.json")
             fi
             sha256sum "$A"/photo-atlas-*.json >> "$GITHUB_STEP_SUMMARY" || true
           fi

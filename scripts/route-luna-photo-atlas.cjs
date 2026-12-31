@@ -15,7 +15,8 @@
 //   merge   --atlas <part1.json> --atlas <part2.json> ... --out <atlas.json>   (parallel window builds)
 //   preset  <name> --part <k>: only window k (one runner per window)
 //   summary --atlas <a.json>
-//   flickr-fill --atlas <merged.json> --order <order.json> --out <atlas.json> [--max-places N] [--vision local]
+//   slim    --atlas <a.json> --out <b.json>   (published atlas: no embeddings, no photo without a place)
+//   flickr-fill --atlas <merged.json | part1.json --atlas part2.json ...> [--id <area-id>] --order <order.json> --out <atlas.json> [--max-places N] [--vision local]
 //                                            (L52: Flickr for places still lacking photos, small destinations first)
 //   order-parts <order.json>                 (L43 country order from the Luna repo: one build part per grid cell)
 //   order <order.json> --part <city>.<k> --out <atlas.json>   (build one cell of one destination)
@@ -32,7 +33,27 @@ function args(list){
 }
 const one=(o,k,required=true)=>{const v=o[k]?.[0];if(required&&!v)throw Error('Missing --'+k);return v;};
 function parseBoxes(text){return String(text).split(';').filter(Boolean).map(b=>b.split(',').map(Number));}
-function write(file,value){fs.mkdirSync(path.dirname(path.resolve(file)),{recursive:true});fs.writeFileSync(file,JSON.stringify(value));}
+const LJ=require('./lib/route-luna-large-json.cjs');
+// An atlas is written with one place and one photo per line: a country atlas can
+// exceed the 512 MB limit of one JavaScript string (Japan 2026-12-31).
+function write(file,value){
+ if(Array.isArray(value?.places)&&value.photos&&typeof value.photos==='object')return LJ.writeAtlas(file,value);
+ fs.mkdirSync(path.dirname(path.resolve(file)),{recursive:true});fs.writeFileSync(file,JSON.stringify(value));
+}
+const readAtlas=f=>LJ.readJson(f);
+// The published atlas keeps what Luna reads: no image embeddings (only the atlas
+// build compares them) and no photo that no place links to.
+function slim(atlas){
+ const used=new Set();for(const p of atlas.places)for(const l of p.links||[])used.add(l.id);
+ const photos={};let dropped=0,embeddings=0;
+ for(const [id,rec] of Object.entries(atlas.photos)){
+  if(!used.has(id)){dropped++;continue;}
+  if(rec?.atlas_visual?.embedding!==undefined){const {embedding,...v}=rec.atlas_visual;photos[id]={...rec,atlas_visual:v};embeddings++;}
+  else photos[id]=rec;
+ }
+ atlas.photos=photos;atlas.slim={photos_without_place:dropped,embeddings_removed:embeddings};
+ return atlas;
+}
 // areaWords: words a Flickr title/tag must contain for the mutual visual basis
 // (places without Commons photos), see route-luna-photo-atlas-flickr.cjs.
 const MUENCHEN_BOXES=[[48.06,11.36,48.155,11.54],[48.06,11.54,48.155,11.73],[48.155,11.36,48.25,11.54],[48.155,11.54,48.25,11.73]];
@@ -109,7 +130,7 @@ async function main(argv){
   return build(parseBoxes(one(o,'boxes')),one(o,'id'),one(o,'out'),max,one(o,'vision',false)==='local',flickrOpt(o,(o['area-word']||[]).map(x=>x.toLowerCase())),(o['area-word']||[]).map(x=>x.toLowerCase()));
  }
  if(cmd==='merge'){
-  const parts=(o.atlas||[]).map(f=>JSON.parse(fs.readFileSync(f,'utf8')));
+  const parts=(o.atlas||[]).map(readAtlas);
   const merged=atlasLib.merge(parts,{areaId:one(o,'id',false)||undefined});
   write(one(o,'out'),merged);console.log(JSON.stringify(atlasLib.summary(merged),null,1));return merged;
  }
@@ -120,7 +141,7 @@ async function main(argv){
  if(cmd==='preset'){const p=presetBoxes(o._[0]);return build(p.boxes,p.id,one(o,'out'),Number(one(o,'max-requests',false)||8000),one(o,'vision',false)==='local',flickrOpt(o,p.areaWords),p.areaWords);}
  if(cmd==='replay'){
   const replay=require('./lib/route-luna-photo-atlas-replay.cjs');
-  const atlases=(o.atlas||[]).map(f=>JSON.parse(fs.readFileSync(f,'utf8')));
+  const atlases=(o.atlas||[]).map(readAtlas);
   if(!atlases.length||!o.archives)throw Error('replay needs --atlas and --archives');
   const r=replay.report(atlases,o.archives);
   write(one(o,'out'),r);
@@ -133,7 +154,9 @@ async function main(argv){
  // L52: Flickr fill of a merged country atlas (once, serially, small destinations first).
  if(cmd==='flickr-fill'){
   const FF=require('./lib/route-luna-photo-atlas-flickr-fill.cjs'),F=require('./lib/route-luna-photo-atlas-flickr.cjs');
-  const atlas=JSON.parse(fs.readFileSync(one(o,'atlas'),'utf8')),ord=readOrder(one(o,'order'));
+  // Several --atlas parts are merged here, in memory, instead of through one big file.
+  const files=o.atlas||[];if(!files.length)throw Error('flickr-fill needs --atlas');
+  const atlas=files.length===1?readAtlas(files[0]):atlasLib.merge(files.map(readAtlas),{areaId:one(o,'id',false)||undefined}),ord=readOrder(one(o,'order'));
   const max=Number(one(o,'max-places',false)||FF.DEFAULT_MAX_PLACES);
   if(!Number.isInteger(max)||max<1||max>20000)throw Error('--max-places must be 1..20000');
   const started=Date.now(),log=m=>console.error('['+Math.round((Date.now()-started)/1000)+'s] '+m);
@@ -142,8 +165,10 @@ async function main(argv){
   const sum=await FF.fill(atlas,ord.cities,{get:F.makeGetter({log}).get,runner,maxPlaces:max,log,pageSize});
   write(one(o,'out'),atlas);console.log(JSON.stringify(sum,null,1));return sum;
  }
- if(cmd==='summary'){console.log(JSON.stringify(atlasLib.summary(JSON.parse(fs.readFileSync(one(o,'atlas'),'utf8'))),null,1));return null;}
+ if(cmd==='summary'){console.log(JSON.stringify(atlasLib.summary(readAtlas(one(o,'atlas'))),null,1));return null;}
+ if(cmd==='slim'){const atlas=slim(readAtlas(one(o,'atlas')));if(atlas.schema!==1||atlas.publication_allowed!==false)throw Error('Not a photo atlas');write(one(o,'out'),atlas);
+  console.log(JSON.stringify({...atlas.slim,places:atlas.places.length,photos:Object.keys(atlas.photos).length,bytes:fs.statSync(one(o,'out')).size}));return atlas.slim;}
  throw Error('Usage: build | preset | replay | summary (see header)');
 }
-module.exports={main,parseBoxes,presetBoxes,orderCells};
+module.exports={main,parseBoxes,presetBoxes,orderCells,slim};
 if(require.main===module)main(process.argv.slice(2)).catch(e=>{console.error(e.stack||e);process.exitCode=1;});
