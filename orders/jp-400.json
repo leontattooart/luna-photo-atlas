@@ -1,0 +1,883 @@
+{
+ "schema": 1,
+ "kind": "luna_country_order",
+ "engine": "L43",
+ "territory": false,
+ "id": "jp-400",
+ "country_code": "JP",
+ "country_qid": "Q17",
+ "country_name": "Japan",
+ "target": 400,
+ "method": "order region jp-japan-400 from editorial/route-luna-region-areas.json; quota by agreed weights (30/30/20/12/12/12/10/10/8/8/8/8/8/6/6/6/6/5/5/5/5/5/5/4/4/4/4/3)",
+ "cities": [
+  {
+   "key": "tokio",
+   "name": "Tokio",
+   "qid": null,
+   "name_en": "Tokio",
+   "kind": "region",
+   "province": "Tokyo",
+   "lat": 35.69,
+   "lon": 139.75,
+   "radius_km": 12.2,
+   "boxes": [
+    [
+     35.6,
+     139.62,
+     35.78,
+     139.88
+    ]
+   ],
+   "area_words": [
+    "tokio",
+    "tokyo",
+    "japan",
+    "shinjuku",
+    "shibuya",
+    "asakusa",
+    "ginza",
+    "ueno",
+    "harajuku",
+    "odaiba"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 48
+  },
+  {
+   "key": "kyoto",
+   "name": "Kyoto",
+   "qid": null,
+   "name_en": "Kyoto",
+   "kind": "region",
+   "province": "Kyoto",
+   "lat": 35,
+   "lon": 135.74,
+   "radius_km": 8.5,
+   "boxes": [
+    [
+     34.93,
+     135.66,
+     35.07,
+     135.82
+    ]
+   ],
+   "area_words": [
+    "kyoto",
+    "japan",
+    "gion",
+    "arashiyama",
+    "fushimi",
+    "higashiyama"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 48
+  },
+  {
+   "key": "osaka",
+   "name": "Osaka",
+   "qid": null,
+   "name_en": "Osaka",
+   "kind": "region",
+   "province": "Osaka",
+   "lat": 34.665,
+   "lon": 135.495,
+   "radius_km": 7.4,
+   "boxes": [
+    [
+     34.6,
+     135.43,
+     34.73,
+     135.56
+    ]
+   ],
+   "area_words": [
+    "osaka",
+    "japan",
+    "dotonbori",
+    "namba",
+    "umeda",
+    "tennoji"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 32
+  },
+  {
+   "key": "nara",
+   "name": "Nara",
+   "qid": null,
+   "name_en": "Nara",
+   "kind": "region",
+   "province": "Nara",
+   "lat": 34.685,
+   "lon": 135.815,
+   "radius_km": 3.8,
+   "boxes": [
+    [
+     34.66,
+     135.77,
+     34.71,
+     135.86
+    ]
+   ],
+   "area_words": [
+    "nara",
+    "japan",
+    "todai-ji",
+    "kasuga"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 19
+  },
+  {
+   "key": "hiroshima-miyajima",
+   "name": "Hiroshima & Miyajima",
+   "qid": null,
+   "name_en": "Hiroshima & Miyajima",
+   "kind": "region",
+   "province": "Hiroshima",
+   "lat": 34.39,
+   "lon": 132.46,
+   "radius_km": 4.9,
+   "boxes": [
+    [
+     34.36,
+     132.42,
+     34.42,
+     132.5
+    ],
+    [
+     34.26,
+     132.29,
+     34.31,
+     132.34
+    ]
+   ],
+   "area_words": [
+    "hiroshima & miyajima",
+    "hiroshima",
+    "japan",
+    "miyajima",
+    "itsukushima"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 19
+  },
+  {
+   "key": "hakone-fuji",
+   "name": "Hakone & Fuji",
+   "qid": null,
+   "name_en": "Hakone & Fuji",
+   "kind": "region",
+   "province": "Kanagawa / Yamanashi",
+   "lat": 35.225,
+   "lon": 139.045,
+   "radius_km": 10.8,
+   "boxes": [
+    [
+     35.18,
+     138.98,
+     35.27,
+     139.11
+    ],
+    [
+     35.44,
+     138.55,
+     35.53,
+     138.82
+    ]
+   ],
+   "area_words": [
+    "hakone & fuji",
+    "kanagawa / yamanashi",
+    "japan",
+    "hakone",
+    "fuji",
+    "kawaguchiko",
+    "fujiyoshida",
+    "ashi"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 19
+  },
+  {
+   "key": "sapporo-otaru",
+   "name": "Sapporo & Otaru",
+   "qid": null,
+   "name_en": "Sapporo & Otaru",
+   "kind": "region",
+   "province": "Hokkaido",
+   "lat": 43.06,
+   "lon": 141.34,
+   "radius_km": 4.3,
+   "boxes": [
+    [
+     43.03,
+     141.3,
+     43.09,
+     141.38
+    ],
+    [
+     43.18,
+     140.97,
+     43.21,
+     141.02
+    ]
+   ],
+   "area_words": [
+    "sapporo & otaru",
+    "hokkaido",
+    "japan",
+    "sapporo",
+    "otaru"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 16
+  },
+  {
+   "key": "okinawa",
+   "name": "Okinawa",
+   "qid": null,
+   "name_en": "Okinawa",
+   "kind": "region",
+   "province": "Okinawa",
+   "lat": 26.225,
+   "lon": 127.69,
+   "radius_km": 9.4,
+   "boxes": [
+    [
+     26.19,
+     127.64,
+     26.26,
+     127.74
+    ],
+    [
+     26.3,
+     127.73,
+     26.45,
+     127.85
+    ]
+   ],
+   "area_words": [
+    "okinawa",
+    "japan",
+    "naha",
+    "shuri"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 16
+  },
+  {
+   "key": "kamakura-enoshima",
+   "name": "Kamakura & Enoshima",
+   "qid": null,
+   "name_en": "Kamakura & Enoshima",
+   "kind": "region",
+   "province": "Kanagawa",
+   "lat": 35.315,
+   "lon": 139.525,
+   "radius_km": 4.2,
+   "boxes": [
+    [
+     35.29,
+     139.47,
+     35.34,
+     139.58
+    ]
+   ],
+   "area_words": [
+    "kamakura & enoshima",
+    "kanagawa",
+    "japan",
+    "kamakura",
+    "enoshima"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 13
+  },
+  {
+   "key": "nikko",
+   "name": "Nikko",
+   "qid": null,
+   "name_en": "Nikko",
+   "kind": "region",
+   "province": "Tochigi",
+   "lat": 36.75,
+   "lon": 139.6,
+   "radius_km": 4.4,
+   "boxes": [
+    [
+     36.72,
+     139.55,
+     36.78,
+     139.65
+    ]
+   ],
+   "area_words": [
+    "nikko",
+    "tochigi",
+    "japan",
+    "toshogu"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 13
+  },
+  {
+   "key": "yokohama",
+   "name": "Yokohama",
+   "qid": null,
+   "name_en": "Yokohama",
+   "kind": "region",
+   "province": "Kanagawa",
+   "lat": 35.45,
+   "lon": 139.64,
+   "radius_km": 3.9,
+   "boxes": [
+    [
+     35.42,
+     139.6,
+     35.48,
+     139.68
+    ]
+   ],
+   "area_words": [
+    "yokohama",
+    "kanagawa",
+    "japan",
+    "minato mirai"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 13
+  },
+  {
+   "key": "kanazawa",
+   "name": "Kanazawa",
+   "qid": null,
+   "name_en": "Kanazawa",
+   "kind": "region",
+   "province": "Ishikawa",
+   "lat": 36.57,
+   "lon": 136.655,
+   "radius_km": 3.6,
+   "boxes": [
+    [
+     36.54,
+     136.62,
+     36.6,
+     136.69
+    ]
+   ],
+   "area_words": [
+    "kanazawa",
+    "ishikawa",
+    "japan",
+    "kenroku-en"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 13
+  },
+  {
+   "key": "takayama-shirakawa-go",
+   "name": "Takayama & Shirakawa-go",
+   "qid": null,
+   "name_en": "Takayama & Shirakawa-go",
+   "kind": "region",
+   "province": "Gifu",
+   "lat": 36.14,
+   "lon": 137.25,
+   "radius_km": 4,
+   "boxes": [
+    [
+     36.12,
+     137.22,
+     36.16,
+     137.28
+    ],
+    [
+     36.24,
+     136.88,
+     36.29,
+     136.93
+    ]
+   ],
+   "area_words": [
+    "takayama & shirakawa-go",
+    "gifu",
+    "japan",
+    "takayama",
+    "shirakawa",
+    "hida"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 13
+  },
+  {
+   "key": "kobe",
+   "name": "Kobe",
+   "qid": null,
+   "name_en": "Kobe",
+   "kind": "region",
+   "province": "Hyogo",
+   "lat": 34.69,
+   "lon": 135.195,
+   "radius_km": 4.6,
+   "boxes": [
+    [
+     34.66,
+     135.14,
+     34.72,
+     135.25
+    ]
+   ],
+   "area_words": [
+    "kobe",
+    "hyogo",
+    "japan"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 10
+  },
+  {
+   "key": "nagoya",
+   "name": "Nagoya",
+   "qid": null,
+   "name_en": "Nagoya",
+   "kind": "region",
+   "province": "Aichi",
+   "lat": 35.165,
+   "lon": 136.905,
+   "radius_km": 4.5,
+   "boxes": [
+    [
+     35.13,
+     136.86,
+     35.2,
+     136.95
+    ]
+   ],
+   "area_words": [
+    "nagoya",
+    "aichi",
+    "japan"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 10
+  },
+  {
+   "key": "fukuoka",
+   "name": "Fukuoka",
+   "qid": null,
+   "name_en": "Fukuoka",
+   "kind": "region",
+   "province": "Fukuoka",
+   "lat": 33.59,
+   "lon": 130.395,
+   "radius_km": 3.7,
+   "boxes": [
+    [
+     33.56,
+     130.36,
+     33.62,
+     130.43
+    ]
+   ],
+   "area_words": [
+    "fukuoka",
+    "japan",
+    "hakata",
+    "dazaifu"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 10
+  },
+  {
+   "key": "nagasaki",
+   "name": "Nagasaki",
+   "qid": null,
+   "name_en": "Nagasaki",
+   "kind": "region",
+   "province": "Nagasaki",
+   "lat": 32.75,
+   "lon": 129.87,
+   "radius_km": 2.8,
+   "boxes": [
+    [
+     32.72,
+     129.85,
+     32.78,
+     129.89
+    ]
+   ],
+   "area_words": [
+    "nagasaki",
+    "japan",
+    "dejima",
+    "glover"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 10
+  },
+  {
+   "key": "himeji",
+   "name": "Himeji",
+   "qid": null,
+   "name_en": "Himeji",
+   "kind": "region",
+   "province": "Hyogo",
+   "lat": 34.83,
+   "lon": 134.685,
+   "radius_km": 2.5,
+   "boxes": [
+    [
+     34.81,
+     134.66,
+     34.85,
+     134.71
+    ]
+   ],
+   "area_words": [
+    "himeji",
+    "hyogo",
+    "japan"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 8
+  },
+  {
+   "key": "hakodate",
+   "name": "Hakodate",
+   "qid": null,
+   "name_en": "Hakodate",
+   "kind": "region",
+   "province": "Hokkaido",
+   "lat": 41.775,
+   "lon": 140.725,
+   "radius_km": 3.2,
+   "boxes": [
+    [
+     41.75,
+     140.69,
+     41.8,
+     140.76
+    ]
+   ],
+   "area_words": [
+    "hakodate",
+    "hokkaido",
+    "japan",
+    "goryokaku"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 8
+  },
+  {
+   "key": "kumamoto-aso",
+   "name": "Kumamoto & Aso",
+   "qid": null,
+   "name_en": "Kumamoto & Aso",
+   "kind": "region",
+   "province": "Kumamoto",
+   "lat": 32.8,
+   "lon": 130.715,
+   "radius_km": 6.8,
+   "boxes": [
+    [
+     32.78,
+     130.69,
+     32.82,
+     130.74
+    ],
+    [
+     32.85,
+     131,
+     32.95,
+     131.12
+    ]
+   ],
+   "area_words": [
+    "kumamoto & aso",
+    "kumamoto",
+    "japan",
+    "aso"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 8
+  },
+  {
+   "key": "kagoshima-yakushima",
+   "name": "Kagoshima & Yakushima",
+   "qid": null,
+   "name_en": "Kagoshima & Yakushima",
+   "kind": "region",
+   "province": "Kagoshima",
+   "lat": 31.59,
+   "lon": 130.555,
+   "radius_km": 14.8,
+   "boxes": [
+    [
+     31.56,
+     130.53,
+     31.62,
+     130.58
+    ],
+    [
+     30.2,
+     130.4,
+     30.45,
+     130.65
+    ]
+   ],
+   "area_words": [
+    "kagoshima & yakushima",
+    "kagoshima",
+    "japan",
+    "sakurajima",
+    "yakushima"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 8
+  },
+  {
+   "key": "shikoku",
+   "name": "Shikoku",
+   "qid": null,
+   "name_en": "Shikoku",
+   "kind": "region",
+   "province": "Ehime / Kagawa",
+   "lat": 33.845,
+   "lon": 132.76,
+   "radius_km": 4.2,
+   "boxes": [
+    [
+     33.82,
+     132.73,
+     33.87,
+     132.79
+    ],
+    [
+     34.31,
+     134.03,
+     34.36,
+     134.08
+    ]
+   ],
+   "area_words": [
+    "shikoku",
+    "ehime / kagawa",
+    "japan",
+    "matsuyama",
+    "dogo",
+    "takamatsu",
+    "ritsurin"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 8
+  },
+  {
+   "key": "sendai-matsushima",
+   "name": "Sendai & Matsushima",
+   "qid": null,
+   "name_en": "Sendai & Matsushima",
+   "kind": "region",
+   "province": "Miyagi",
+   "lat": 38.265,
+   "lon": 140.88,
+   "radius_km": 3.5,
+   "boxes": [
+    [
+     38.24,
+     140.85,
+     38.29,
+     140.91
+    ],
+    [
+     38.35,
+     141.05,
+     38.38,
+     141.08
+    ]
+   ],
+   "area_words": [
+    "sendai & matsushima",
+    "miyagi",
+    "japan",
+    "sendai",
+    "matsushima"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 8
+  },
+  {
+   "key": "ishigaki",
+   "name": "Ishigaki",
+   "qid": null,
+   "name_en": "Ishigaki",
+   "kind": "region",
+   "province": "Okinawa",
+   "lat": 24.375,
+   "lon": 124.175,
+   "radius_km": 9,
+   "boxes": [
+    [
+     24.3,
+     124.1,
+     24.45,
+     124.25
+    ]
+   ],
+   "area_words": [
+    "ishigaki",
+    "okinawa",
+    "japan",
+    "yaeyama"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 7
+  },
+  {
+   "key": "matsumoto",
+   "name": "Matsumoto",
+   "qid": null,
+   "name_en": "Matsumoto",
+   "kind": "region",
+   "province": "Nagano",
+   "lat": 36.235,
+   "lon": 137.97,
+   "radius_km": 2,
+   "boxes": [
+    [
+     36.22,
+     137.95,
+     36.25,
+     137.99
+    ]
+   ],
+   "area_words": [
+    "matsumoto",
+    "nagano",
+    "japan"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 6
+  },
+  {
+   "key": "koyasan",
+   "name": "Koyasan",
+   "qid": null,
+   "name_en": "Koyasan",
+   "kind": "region",
+   "province": "Wakayama",
+   "lat": 34.215,
+   "lon": 135.59,
+   "radius_km": 2,
+   "boxes": [
+    [
+     34.2,
+     135.57,
+     34.23,
+     135.61
+    ]
+   ],
+   "area_words": [
+    "koyasan",
+    "wakayama",
+    "japan",
+    "koya"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 6
+  },
+  {
+   "key": "ise",
+   "name": "Ise",
+   "qid": null,
+   "name_en": "Ise",
+   "kind": "region",
+   "province": "Mie",
+   "lat": 34.47,
+   "lon": 136.715,
+   "radius_km": 3.1,
+   "boxes": [
+    [
+     34.44,
+     136.69,
+     34.5,
+     136.74
+    ]
+   ],
+   "area_words": [
+    "ise",
+    "mie",
+    "japan",
+    "jingu"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 6
+  },
+  {
+   "key": "naoshima",
+   "name": "Naoshima",
+   "qid": null,
+   "name_en": "Naoshima",
+   "kind": "region",
+   "province": "Kagawa",
+   "lat": 34.46,
+   "lon": 133.99,
+   "radius_km": 2.3,
+   "boxes": [
+    [
+     34.44,
+     133.97,
+     34.48,
+     134.01
+    ]
+   ],
+   "area_words": [
+    "naoshima",
+    "kagawa",
+    "japan"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 5
+  }
+ ],
+ "alternatives": [],
+ "merged": [],
+ "publication_allowed": false,
+ "region": "jp-japan-400",
+ "app_status": {
+  "code": "JP",
+  "in_app": false,
+  "destinations": [],
+  "luna_places": 0,
+  "cover": false,
+  "text": false
+ }
+}
