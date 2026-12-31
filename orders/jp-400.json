@@ -7,8 +7,8 @@
  "country_code": "JP",
  "country_qid": "Q17",
  "country_name": "Japan",
- "target": 502,
- "method": "order region jp-japan-400 from editorial/route-luna-region-areas.json; quota by agreed weights (30/30/20/12/12/12/10/10/8/8/8/8/8/6/6/6/6/5/5/5/5/5/5/4/4/4/4/3); Leon 2026-12-31: Tokio 150 (largest city in the world, Bangkok has about 100)",
+ "target": 476,
+ "method": "order region jp-japan-400 from editorial/route-luna-region-areas.json; quota by agreed weights (30/30/20/12/12/12/10/10/8/8/8/8/8/6/6/6/6/5/5/5/5/5/5/4/4/4/4/3); Leon 2026-12-31: greater Tokyo 150 in total (Tokio 105, Yokohama 25, Kamakura & Enoshima 20)",
  "cities": [
   {
    "key": "tokio",
@@ -42,7 +42,7 @@
    ],
    "wikivoyage_editions": null,
    "wikipedia_links": null,
-   "quota": 150
+   "quota": 105
   },
   {
    "key": "kyoto",
@@ -301,7 +301,7 @@
    ],
    "wikivoyage_editions": null,
    "wikipedia_links": null,
-   "quota": 13
+   "quota": 20
   },
   {
    "key": "nikko",
@@ -357,7 +357,7 @@
    ],
    "wikivoyage_editions": null,
    "wikipedia_links": null,
-   "quota": 13
+   "quota": 25
   },
   {
    "key": "kanazawa",
