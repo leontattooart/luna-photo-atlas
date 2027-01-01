@@ -1,0 +1,525 @@
+{
+ "schema": 1,
+ "kind": "luna_country_order",
+ "engine": "L43",
+ "territory": false,
+ "id": "id-250",
+ "country_code": "ID",
+ "country_qid": "Q252",
+ "country_name": "Indonesien",
+ "target": 250,
+ "method": "order region id-indonesia-250 from editorial/route-luna-region-areas.json; quota by agreed weights (20/16/12/6/14/5/6/20/5/6/5/8/7/5/4)",
+ "cities": [
+  {
+   "key": "sudbali",
+   "name": "Südbali",
+   "qid": null,
+   "name_en": "Südbali",
+   "kind": "region",
+   "province": "Bali",
+   "lat": -8.725,
+   "lon": 115.19,
+   "radius_km": 14.6,
+   "boxes": [
+    [
+     -8.85,
+     115.08,
+     -8.6,
+     115.3
+    ]
+   ],
+   "area_words": [
+    "südbali",
+    "bali",
+    "indonesia",
+    "indonesien",
+    "kuta",
+    "seminyak",
+    "canggu",
+    "uluwatu",
+    "sanur",
+    "denpasar",
+    "jimbaran",
+    "nusa dua",
+    "tanah lot"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 36
+  },
+  {
+   "key": "ubud-zentralbali",
+   "name": "Ubud & Zentralbali",
+   "qid": null,
+   "name_en": "Ubud & Zentralbali",
+   "kind": "region",
+   "province": "Bali",
+   "lat": -8.46,
+   "lon": 115.265,
+   "radius_km": 10.1,
+   "boxes": [
+    [
+     -8.56,
+     115.2,
+     -8.36,
+     115.33
+    ]
+   ],
+   "area_words": [
+    "ubud & zentralbali",
+    "bali",
+    "indonesia",
+    "indonesien",
+    "ubud",
+    "tegallalang",
+    "tirta empul",
+    "gianyar"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 29
+  },
+  {
+   "key": "nord-ostbali",
+   "name": "Nord- & Ostbali",
+   "qid": null,
+   "name_en": "Nord- & Ostbali",
+   "kind": "region",
+   "province": "Bali",
+   "lat": -8.365,
+   "lon": 115.55,
+   "radius_km": 19.9,
+   "boxes": [
+    [
+     -8.45,
+     115.38,
+     -8.28,
+     115.72
+    ],
+    [
+     -8.32,
+     115,
+     -8.1,
+     115.2
+    ]
+   ],
+   "area_words": [
+    "nord- & ostbali",
+    "bali",
+    "indonesia",
+    "indonesien",
+    "besakih",
+    "lempuyang",
+    "tirta gangga",
+    "amed",
+    "bedugul",
+    "ulun danu",
+    "lovina",
+    "munduk"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 21
+  },
+  {
+   "key": "nusa-penida-lembongan",
+   "name": "Nusa Penida & Lembongan",
+   "qid": null,
+   "name_en": "Nusa Penida & Lembongan",
+   "kind": "region",
+   "province": "Bali",
+   "lat": -8.75,
+   "lon": 115.525,
+   "radius_km": 12.2,
+   "boxes": [
+    [
+     -8.85,
+     115.43,
+     -8.65,
+     115.62
+    ]
+   ],
+   "area_words": [
+    "nusa penida & lembongan",
+    "bali",
+    "indonesia",
+    "indonesien",
+    "nusa penida",
+    "lembongan",
+    "ceningan"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 11
+  },
+  {
+   "key": "jakarta",
+   "name": "Jakarta",
+   "qid": null,
+   "name_en": "Jakarta",
+   "kind": "region",
+   "province": "DKI Jakarta",
+   "lat": -6.225,
+   "lon": 106.84,
+   "radius_km": 17.8,
+   "boxes": [
+    [
+     -6.37,
+     106.7,
+     -6.08,
+     106.98
+    ]
+   ],
+   "area_words": [
+    "jakarta",
+    "dki jakarta",
+    "indonesia",
+    "indonesien",
+    "kota tua",
+    "monas",
+    "batavia"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 25
+  },
+  {
+   "key": "bogor",
+   "name": "Bogor",
+   "qid": null,
+   "name_en": "Bogor",
+   "kind": "region",
+   "province": "Jawa Barat",
+   "lat": -6.595,
+   "lon": 106.8,
+   "radius_km": 7.8,
+   "boxes": [
+    [
+     -6.66,
+     106.74,
+     -6.53,
+     106.86
+    ]
+   ],
+   "area_words": [
+    "bogor",
+    "jawa barat",
+    "indonesia",
+    "indonesien"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 9
+  },
+  {
+   "key": "bandung",
+   "name": "Bandung",
+   "qid": null,
+   "name_en": "Bandung",
+   "kind": "region",
+   "province": "Jawa Barat",
+   "lat": -6.86,
+   "lon": 107.615,
+   "radius_km": 12.6,
+   "boxes": [
+    [
+     -6.98,
+     107.53,
+     -6.74,
+     107.7
+    ]
+   ],
+   "area_words": [
+    "bandung",
+    "jawa barat",
+    "indonesia",
+    "indonesien",
+    "tangkuban",
+    "lembang"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 11
+  },
+  {
+   "key": "yogyakarta-borobudur-prambanan",
+   "name": "Yogyakarta, Borobudur & Prambanan",
+   "qid": null,
+   "name_en": "Yogyakarta, Borobudur & Prambanan",
+   "kind": "region",
+   "province": "DI Yogyakarta / Jawa Tengah",
+   "lat": -7.81,
+   "lon": 110.41,
+   "radius_km": 13.4,
+   "boxes": [
+    [
+     -7.9,
+     110.3,
+     -7.72,
+     110.52
+    ],
+    [
+     -7.65,
+     110.17,
+     -7.57,
+     110.25
+    ]
+   ],
+   "area_words": [
+    "yogyakarta, borobudur & prambanan",
+    "di yogyakarta / jawa tengah",
+    "indonesia",
+    "indonesien",
+    "yogyakarta",
+    "jogja",
+    "kraton",
+    "borobudur",
+    "prambanan",
+    "malioboro"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 36
+  },
+  {
+   "key": "solo",
+   "name": "Solo",
+   "qid": null,
+   "name_en": "Solo",
+   "kind": "region",
+   "province": "Jawa Tengah",
+   "lat": -7.57,
+   "lon": 110.82,
+   "radius_km": 6.8,
+   "boxes": [
+    [
+     -7.62,
+     110.76,
+     -7.52,
+     110.88
+    ]
+   ],
+   "area_words": [
+    "solo",
+    "jawa tengah",
+    "indonesia",
+    "indonesien",
+    "surakarta"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 9
+  },
+  {
+   "key": "bromo-ijen",
+   "name": "Bromo & Ijen",
+   "qid": null,
+   "name_en": "Bromo & Ijen",
+   "kind": "region",
+   "province": "Jawa Timur",
+   "lat": -7.95,
+   "lon": 112.935,
+   "radius_km": 12.2,
+   "boxes": [
+    [
+     -8.02,
+     112.85,
+     -7.88,
+     113.02
+    ],
+    [
+     -8.12,
+     114.18,
+     -8,
+     114.3
+    ]
+   ],
+   "area_words": [
+    "bromo & ijen",
+    "jawa timur",
+    "indonesia",
+    "indonesien",
+    "bromo",
+    "tengger",
+    "ijen"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 11
+  },
+  {
+   "key": "surabaya",
+   "name": "Surabaya",
+   "qid": null,
+   "name_en": "Surabaya",
+   "kind": "region",
+   "province": "Jawa Timur",
+   "lat": -7.27,
+   "lon": 112.72,
+   "radius_km": 11.9,
+   "boxes": [
+    [
+     -7.36,
+     112.62,
+     -7.18,
+     112.82
+    ]
+   ],
+   "area_words": [
+    "surabaya",
+    "jawa timur",
+    "indonesia",
+    "indonesien"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 9
+  },
+  {
+   "key": "lombok-gili-inseln",
+   "name": "Lombok & Gili-Inseln",
+   "qid": null,
+   "name_en": "Lombok & Gili-Inseln",
+   "kind": "region",
+   "province": "Nusa Tenggara Barat",
+   "lat": -8.495,
+   "lon": 116.075,
+   "radius_km": 16,
+   "boxes": [
+    [
+     -8.66,
+     116,
+     -8.33,
+     116.15
+    ],
+    [
+     -8.95,
+     116.2,
+     -8.85,
+     116.36
+    ]
+   ],
+   "area_words": [
+    "lombok & gili-inseln",
+    "nusa tenggara barat",
+    "indonesia",
+    "indonesien",
+    "lombok",
+    "gili",
+    "trawangan",
+    "senggigi",
+    "mataram",
+    "kuta lombok"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 14
+  },
+  {
+   "key": "komodo-labuan-bajo",
+   "name": "Komodo & Labuan Bajo",
+   "qid": null,
+   "name_en": "Komodo & Labuan Bajo",
+   "kind": "region",
+   "province": "Nusa Tenggara Timur",
+   "lat": -8.615,
+   "lon": 119.635,
+   "radius_km": 28.7,
+   "boxes": [
+    [
+     -8.8,
+     119.35,
+     -8.43,
+     119.92
+    ]
+   ],
+   "area_words": [
+    "komodo & labuan bajo",
+    "nusa tenggara timur",
+    "indonesia",
+    "indonesien",
+    "komodo",
+    "labuan bajo",
+    "rinca",
+    "padar"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 13
+  },
+  {
+   "key": "tobasee",
+   "name": "Tobasee",
+   "qid": null,
+   "name_en": "Tobasee",
+   "kind": "region",
+   "province": "Sumatera Utara",
+   "lat": 2.6,
+   "lon": 98.825,
+   "radius_km": 32.9,
+   "boxes": [
+    [
+     2.35,
+     98.55,
+     2.85,
+     99.1
+    ]
+   ],
+   "area_words": [
+    "tobasee",
+    "sumatera utara",
+    "indonesia",
+    "indonesien",
+    "toba",
+    "samosir",
+    "parapat"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 9
+  },
+  {
+   "key": "tana-toraja",
+   "name": "Tana Toraja",
+   "qid": null,
+   "name_en": "Tana Toraja",
+   "kind": "region",
+   "province": "Sulawesi Selatan",
+   "lat": -3.025,
+   "lon": 119.88,
+   "radius_km": 14,
+   "boxes": [
+    [
+     -3.15,
+     119.78,
+     -2.9,
+     119.98
+    ]
+   ],
+   "area_words": [
+    "tana toraja",
+    "sulawesi selatan",
+    "indonesia",
+    "indonesien",
+    "toraja",
+    "rantepao",
+    "makale"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 7
+  }
+ ],
+ "alternatives": [],
+ "merged": [],
+ "publication_allowed": false,
+ "region": "id-indonesia-250",
+ "app_status": {
+  "code": "ID",
+  "in_app": false,
+  "destinations": [],
+  "luna_places": 0,
+  "cover": false,
+  "text": false
+ }
+}
