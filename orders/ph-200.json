@@ -1,0 +1,491 @@
+{
+ "schema": 1,
+ "kind": "luna_country_order",
+ "engine": "L43",
+ "territory": false,
+ "id": "ph-200",
+ "country_code": "PH",
+ "country_qid": "Q928",
+ "country_name": "Philippinen",
+ "target": 200,
+ "method": "order region ph-philippines-200 from editorial/route-luna-region-areas.json; quota by agreed weights (24/5/6/5/6/5/14/10/5/5/4/6/6/5/6)",
+ "cities": [
+  {
+   "key": "manila",
+   "name": "Manila",
+   "qid": null,
+   "name_en": "Manila",
+   "kind": "region",
+   "province": "Metro Manila",
+   "lat": 14.58,
+   "lon": 121.01,
+   "radius_km": 8.6,
+   "boxes": [
+    [
+     14.5,
+     120.95,
+     14.66,
+     121.07
+    ]
+   ],
+   "area_words": [
+    "manila",
+    "metro manila",
+    "philippines",
+    "philippinen",
+    "intramuros",
+    "binondo",
+    "rizal park",
+    "malate",
+    "ermita",
+    "makati",
+    "bonifacio"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 43
+  },
+  {
+   "key": "tagaytay-taal",
+   "name": "Tagaytay & Taal",
+   "qid": null,
+   "name_en": "Tagaytay & Taal",
+   "kind": "region",
+   "province": "Cavite",
+   "lat": 14.08,
+   "lon": 120.965,
+   "radius_km": 10.2,
+   "boxes": [
+    [
+     14,
+     120.88,
+     14.16,
+     121.05
+    ]
+   ],
+   "area_words": [
+    "tagaytay & taal",
+    "cavite",
+    "philippines",
+    "philippinen",
+    "tagaytay",
+    "taal"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 9
+  },
+  {
+   "key": "vigan",
+   "name": "Vigan",
+   "qid": null,
+   "name_en": "Vigan",
+   "kind": "region",
+   "province": "Ilocos Sur",
+   "lat": 17.575,
+   "lon": 120.385,
+   "radius_km": 4.9,
+   "boxes": [
+    [
+     17.53,
+     120.35,
+     17.62,
+     120.42
+    ]
+   ],
+   "area_words": [
+    "vigan",
+    "ilocos sur",
+    "philippines",
+    "philippinen",
+    "calle crisologo"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 11
+  },
+  {
+   "key": "ilocos-norte",
+   "name": "Ilocos Norte",
+   "qid": null,
+   "name_en": "Ilocos Norte",
+   "kind": "region",
+   "province": "Ilocos Norte",
+   "lat": 18.125,
+   "lon": 120.55,
+   "radius_km": 13.7,
+   "boxes": [
+    [
+     18,
+     120.45,
+     18.25,
+     120.65
+    ]
+   ],
+   "area_words": [
+    "ilocos norte",
+    "philippines",
+    "philippinen",
+    "laoag",
+    "paoay",
+    "batac",
+    "bangui"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 9
+  },
+  {
+   "key": "baguio",
+   "name": "Baguio",
+   "qid": null,
+   "name_en": "Baguio",
+   "kind": "region",
+   "province": "Benguet",
+   "lat": 16.405,
+   "lon": 120.59,
+   "radius_km": 4.6,
+   "boxes": [
+    [
+     16.37,
+     120.55,
+     16.44,
+     120.63
+    ]
+   ],
+   "area_words": [
+    "baguio",
+    "benguet",
+    "philippines",
+    "philippinen"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 11
+  },
+  {
+   "key": "banaue-sagada",
+   "name": "Banaue & Sagada",
+   "qid": null,
+   "name_en": "Banaue & Sagada",
+   "kind": "region",
+   "province": "Ifugao / Mountain Province",
+   "lat": 16.93,
+   "lon": 121.075,
+   "radius_km": 8.4,
+   "boxes": [
+    [
+     16.88,
+     121,
+     16.98,
+     121.15
+    ],
+    [
+     17.05,
+     120.88,
+     17.12,
+     120.93
+    ]
+   ],
+   "area_words": [
+    "banaue & sagada",
+    "ifugao / mountain province",
+    "philippines",
+    "philippinen",
+    "banaue",
+    "batad",
+    "sagada",
+    "ifugao"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 9
+  },
+  {
+   "key": "cebu",
+   "name": "Cebu",
+   "qid": null,
+   "name_en": "Cebu",
+   "kind": "region",
+   "province": "Cebu",
+   "lat": 10.325,
+   "lon": 123.935,
+   "radius_km": 9.9,
+   "boxes": [
+    [
+     10.25,
+     123.85,
+     10.4,
+     124.02
+    ]
+   ],
+   "area_words": [
+    "cebu",
+    "philippines",
+    "philippinen",
+    "mactan",
+    "lapu-lapu",
+    "magellan"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 25
+  },
+  {
+   "key": "bohol",
+   "name": "Bohol",
+   "qid": null,
+   "name_en": "Bohol",
+   "kind": "region",
+   "province": "Bohol",
+   "lat": 9.75,
+   "lon": 124,
+   "radius_km": 27.9,
+   "boxes": [
+    [
+     9.55,
+     123.75,
+     9.95,
+     124.25
+    ]
+   ],
+   "area_words": [
+    "bohol",
+    "philippines",
+    "philippinen",
+    "tagbilaran",
+    "chocolate hills",
+    "loboc",
+    "panglao",
+    "baclayon"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 18
+  },
+  {
+   "key": "boracay",
+   "name": "Boracay",
+   "qid": null,
+   "name_en": "Boracay",
+   "kind": "region",
+   "province": "Aklan",
+   "lat": 11.965,
+   "lon": 121.93,
+   "radius_km": 4,
+   "boxes": [
+    [
+     11.93,
+     121.9,
+     12,
+     121.96
+    ]
+   ],
+   "area_words": [
+    "boracay",
+    "aklan",
+    "philippines",
+    "philippinen",
+    "white beach"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 9
+  },
+  {
+   "key": "iloilo",
+   "name": "Iloilo",
+   "qid": null,
+   "name_en": "Iloilo",
+   "kind": "region",
+   "province": "Iloilo",
+   "lat": 10.705,
+   "lon": 122.55,
+   "radius_km": 6.8,
+   "boxes": [
+    [
+     10.66,
+     122.5,
+     10.75,
+     122.6
+    ],
+    [
+     10.78,
+     122.35,
+     10.82,
+     122.42
+    ]
+   ],
+   "area_words": [
+    "iloilo",
+    "philippines",
+    "philippinen",
+    "miagao",
+    "jaro",
+    "molo"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 9
+  },
+  {
+   "key": "dumaguete",
+   "name": "Dumaguete",
+   "qid": null,
+   "name_en": "Dumaguete",
+   "kind": "region",
+   "province": "Negros Oriental",
+   "lat": 9.3,
+   "lon": 123.29,
+   "radius_km": 5.6,
+   "boxes": [
+    [
+     9.25,
+     123.25,
+     9.35,
+     123.33
+    ]
+   ],
+   "area_words": [
+    "dumaguete",
+    "negros oriental",
+    "philippines",
+    "philippinen"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 7
+  },
+  {
+   "key": "puerto-princesa",
+   "name": "Puerto Princesa",
+   "qid": null,
+   "name_en": "Puerto Princesa",
+   "kind": "region",
+   "province": "Palawan",
+   "lat": 9.975,
+   "lon": 118.775,
+   "radius_km": 27.3,
+   "boxes": [
+    [
+     9.7,
+     118.6,
+     10.25,
+     118.95
+    ]
+   ],
+   "area_words": [
+    "puerto princesa",
+    "palawan",
+    "philippines",
+    "philippinen",
+    "underground river",
+    "sabang",
+    "honda bay"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 11
+  },
+  {
+   "key": "el-nido",
+   "name": "El Nido",
+   "qid": null,
+   "name_en": "El Nido",
+   "kind": "region",
+   "province": "Palawan",
+   "lat": 11.2,
+   "lon": 119.4,
+   "radius_km": 12.4,
+   "boxes": [
+    [
+     11.1,
+     119.3,
+     11.3,
+     119.5
+    ]
+   ],
+   "area_words": [
+    "el nido",
+    "palawan",
+    "philippines",
+    "philippinen",
+    "bacuit"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 10
+  },
+  {
+   "key": "coron",
+   "name": "Coron",
+   "qid": null,
+   "name_en": "Coron",
+   "kind": "region",
+   "province": "Palawan",
+   "lat": 12,
+   "lon": 120.2,
+   "radius_km": 12.4,
+   "boxes": [
+    [
+     11.9,
+     120.1,
+     12.1,
+     120.3
+    ]
+   ],
+   "area_words": [
+    "coron",
+    "palawan",
+    "philippines",
+    "philippinen",
+    "busuanga",
+    "kayangan"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 9
+  },
+  {
+   "key": "davao",
+   "name": "Davao",
+   "qid": null,
+   "name_en": "Davao",
+   "kind": "region",
+   "province": "Davao del Sur",
+   "lat": 7.09,
+   "lon": 125.575,
+   "radius_km": 11.4,
+   "boxes": [
+    [
+     6.98,
+     125.5,
+     7.2,
+     125.65
+    ]
+   ],
+   "area_words": [
+    "davao",
+    "davao del sur",
+    "philippines",
+    "philippinen",
+    "samal"
+   ],
+   "wikivoyage_editions": null,
+   "wikipedia_links": null,
+   "quota": 10
+  }
+ ],
+ "alternatives": [],
+ "merged": [],
+ "publication_allowed": false,
+ "region": "ph-philippines-200",
+ "app_status": {
+  "code": "PH",
+  "in_app": false,
+  "destinations": [],
+  "luna_places": 0,
+  "cover": false,
+  "text": false
+ }
+}
