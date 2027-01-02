@@ -113,7 +113,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/world-geo"
-          gh release download world-commons-geo --repo "$GITHUB_REPOSITORY" --pattern world-commons-geo-tiles.tar --pattern world-geo-manifest.json --dir "$RUNNER_TEMP/world-geo"
+          # Indonesia and Philippines 2027-01: a reset connection here failed whole parts. Up to 4 tries.
+          for i in 1 2 3 4; do gh release download world-commons-geo --repo "$GITHUB_REPOSITORY" --pattern world-commons-geo-tiles.tar --pattern world-geo-manifest.json --dir "$RUNNER_TEMP/world-geo" --clobber && break; [ "$i" = 4 ] && exit 1; sleep $((i*20)); done
           tar -xf "$RUNNER_TEMP/world-geo/world-commons-geo-tiles.tar" -C "$RUNNER_TEMP/world-geo"
           rm "$RUNNER_TEMP/world-geo/world-commons-geo-tiles.tar"
           node -e "const m=require(process.argv[1]);console.log('world tiles: dump '+m.dump_date+', '+m.positions_written+' positions')" "$RUNNER_TEMP/world-geo/world-geo-manifest.json"
@@ -125,7 +126,7 @@ jobs:
           set -euo pipefail
           if ! gh release view world-commons-cats --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "no category tiles yet -> API"; exit 0; fi
           mkdir -p "$RUNNER_TEMP/world-cats"; cd "$RUNNER_TEMP/world-cats"
-          gh release download world-commons-cats --repo "$GITHUB_REPOSITORY" --pattern 'world-commons-cats-tiles.tar.part-*' --pattern world-cats-manifest.json
+          for i in 1 2 3 4; do gh release download world-commons-cats --repo "$GITHUB_REPOSITORY" --pattern 'world-commons-cats-tiles.tar.part-*' --pattern world-cats-manifest.json --clobber && break; [ "$i" = 4 ] && exit 1; sleep $((i*20)); done
           cat world-commons-cats-tiles.tar.part-* | tar -xf -; rm world-commons-cats-tiles.tar.part-*
           echo "WORLD_CATS_DIR=$RUNNER_TEMP/world-cats" >> "$GITHUB_ENV"; du -sh .
       - name: Build one window of the atlas
