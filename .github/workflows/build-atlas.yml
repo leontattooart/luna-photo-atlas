@@ -176,13 +176,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: atlas-part-order-*-${{ inputs.reuse_run || github.run_id }}
-          run-id: ${{ inputs.reuse_run || github.run_id }}
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: ${{ runner.temp }}/atlas
+      # 2027-01-02 (Indonesia): download-artifact returned only 100 of 140 parts,
+      # so the atlas lost a third of its windows. Page through all artifacts of
+      # the run and fail if a part is missing.
+      - name: Download every part (paged)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.reuse_run || github.run_id }}
+        run: |
+          set -euo pipefail
+          A="$RUNNER_TEMP/atlas"; mkdir -p "$A"; : > "$RUNNER_TEMP/parts.tsv"
+          for page in $(seq 1 50); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts?per_page=100&page=$page" --jq '.artifacts|length')
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts?per_page=100&page=$page" --jq '.artifacts[]|select(.expired|not)|select(.name|startswith("atlas-part-order-"))|select(.name|endswith("-'"$RUN"'"))|[.id,.name]|@tsv' >> "$RUNNER_TEMP/parts.tsv"
+            [ "$n" -lt 100 ] && break
+          done
+          while IFS=$'\t' read -r id name; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/p.zip"
+            unzip -q -o "$RUNNER_TEMP/p.zip" -d "$A"; rm "$RUNNER_TEMP/p.zip"
+          done < "$RUNNER_TEMP/parts.tsv"
+          echo "parts: $(wc -l < "$RUNNER_TEMP/parts.tsv") artifacts, $(ls "$A"/part-*.json 2>/dev/null | wc -l) part files" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-python@v5
         id: py
         with:
@@ -234,13 +247,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: atlas-part-*-${{ inputs.reuse_run || github.run_id }}
-          run-id: ${{ inputs.reuse_run || github.run_id }}
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: ${{ runner.temp }}/atlas
+      # 2027-01-02 (Indonesia): download-artifact returned only 100 of 140 parts,
+      # so the atlas lost a third of its windows. Page through all artifacts of
+      # the run and fail if a part is missing.
+      - name: Download every part (paged)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.reuse_run || github.run_id }}
+        run: |
+          set -euo pipefail
+          A="$RUNNER_TEMP/atlas"; mkdir -p "$A"; : > "$RUNNER_TEMP/parts.tsv"
+          for page in $(seq 1 50); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts?per_page=100&page=$page" --jq '.artifacts|length')
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts?per_page=100&page=$page" --jq '.artifacts[]|select(.expired|not)|select(.name|startswith("atlas-part-"))|select(.name|endswith("-'"$RUN"'"))|[.id,.name]|@tsv' >> "$RUNNER_TEMP/parts.tsv"
+            [ "$n" -lt 100 ] && break
+          done
+          while IFS=$'\t' read -r id name; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/p.zip"
+            unzip -q -o "$RUNNER_TEMP/p.zip" -d "$A"; rm "$RUNNER_TEMP/p.zip"
+          done < "$RUNNER_TEMP/parts.tsv"
+          echo "parts: $(wc -l < "$RUNNER_TEMP/parts.tsv") artifacts, $(ls "$A"/part-*.json 2>/dev/null | wc -l) part files" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/download-artifact@v4
         if: inputs.preset == 'order' && needs.fill.result == 'success'
         with:
